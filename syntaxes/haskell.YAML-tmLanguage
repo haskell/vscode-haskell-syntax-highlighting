@@ -62,16 +62,16 @@ patterns:
                # 'where' keyword
          (?=(?<!')\bwhere\b(?!'))
                # Decreasing indentation
-         |(?=\}|;)      # Explicit indentation
-         |^(?!          # Implicit indentation: end match on newline *unless* the new line is either:
-             \1\s+\S    # - more indented, or
-           | \s*        # - starts with whitespace, followed by:
-             (?: $      #   - the end of the line (i.e. empty line), or
-             |\{-[^@]   #   - the start of a block comment, or
-             |--+       #   - the start of a single-line comment.
+         |(?=\}|;)         # Explicit indentation
+         |^(?!             # Implicit indentation: end match on newline *unless* the new line is either:
+             (?-x:\1)\s+\S # - more indented, or
+           | \s*           # - starts with whitespace, followed by:
+             (?: $         #   - the end of the line (i.e. empty line), or
+             |\{-[^@]      #   - the start of a block comment, or
+             |--+          #   - the start of a single-line comment.
                 (?![\p{S}\p{P}&&[^(),;\[\]{}`_"']]).*$) # non-symbol
-                        # The double dash may not be followed by other operator characters
-                        # (then it would be an operator, not a comment)
+                           # The double dash may not be followed by other operator characters
+                           # (then it would be an operator, not a comment)
            )
     name: meta.declaration.class.haskell
     patterns:
@@ -102,16 +102,16 @@ patterns:
       '4': {name: keyword.operator.double-colon.haskell}
     end: |
       (?x) # Detect end of pattern type definition by decreasing indentation:
-        (?=\}|;)       # Explicit indentation
-        |^(?!          # Implicit indentation: end match on newline *unless* the new line is either:
-            \1\s+\S    # - more indented, or
-          | \s*        # - starts with whitespace, followed by:
-            (?: $      #   - the end of the line (i.e. empty line), or
-            |\{-[^@]   #   - the start of a block comment, or
-            |--+       #   - the start of a single-line comment.
+        (?=\}|;)          # Explicit indentation
+        |^(?!             # Implicit indentation: end match on newline *unless* the new line is either:
+            (?-x:\1)\s+\S # - more indented, or
+          | \s*           # - starts with whitespace, followed by:
+            (?: $         #   - the end of the line (i.e. empty line), or
+            |\{-[^@]      #   - the start of a block comment, or
+            |--+          #   - the start of a single-line comment.
                (?![\p{S}\p{P}&&[^(),;\[\]{}`_"']]).*$) # non-symbol
-                       # The double dash may not be followed by other operator characters
-                       # (then it would be an operator, not a comment)
+                          # The double dash may not be followed by other operator characters
+                          # (then it would be an operator, not a comment)
           )
     patterns:
       - include: '#type_signature'
@@ -121,16 +121,16 @@ patterns:
       '2': {name: keyword.other.pattern.haskell}
     end: |
       (?x) # Detect end of pattern type definition by decreasing indentation:
-        (?=\}|;)       # Explicit indentation
-        |^(?!          # Implicit indentation: end match on newline *unless* the new line is either:
-            \1\s+\S    # - more indented, or
-          | \s*        # - starts with whitespace, followed by:
-            (?: $      #   - the end of the line (i.e. empty line), or
-            |\{-[^@]   #   - the start of a block comment, or
-            |--+       #   - the start of a single-line comment.
+        (?=\}|;)          # Explicit indentation
+        |^(?!             # Implicit indentation: end match on newline *unless* the new line is either:
+            (?-x:\1)\s+\S # - more indented, or
+          | \s*           # - starts with whitespace, followed by:
+            (?: $         #   - the end of the line (i.e. empty line), or
+            |\{-[^@]      #   - the start of a block comment, or
+            |--+          #   - the start of a single-line comment.
                (?![\p{S}\p{P}&&[^(),;\[\]{}`_"']]).*$) # non-symbol
-                       # The double dash may not be followed by other operator characters
-                       # (then it would be an operator, not a comment)
+                          # The double dash may not be followed by other operator characters
+                          # (then it would be an operator, not a comment)
           )
     patterns:
       - include: '$self'
@@ -169,18 +169,18 @@ patterns:
                # Deriving clause
          (?=(?<!')\bderiving\b(?!'))
                # Decreasing indentation
-         |(?=\}|;)      # Explicit indentation
-         |^(?!          # Implicit indentation: end match on newline *unless* the new line is either:
-             \1\s+\S    # - more indented, or
-           | \s*        # - starts with whitespace, followed by:
-             (?: $      #   - the end of the line (i.e. empty line), or
-             |\{(?!-)   #   - an explicit '{ .. }' block (layout is off inside it,
-                        #     so its indentation does not matter), or
-             |\{-[^@]   #   - the start of a block comment, or
-             |--+       #   - the start of a single-line comment.
+         |(?=\}|;)         # Explicit indentation
+         |^(?!             # Implicit indentation: end match on newline *unless* the new line is either:
+             (?-x:\1)\s+\S # - more indented, or
+           | \s*           # - starts with whitespace, followed by:
+             (?: $         #   - the end of the line (i.e. empty line), or
+             |\{(?!-)      #   - an explicit '{ .. }' block (layout is off inside it,
+                           #     so its indentation does not matter), or
+             |\{-[^@]      #   - the start of a block comment, or
+             |--+          #   - the start of a single-line comment.
                 (?![\p{S}\p{P}&&[^(),;\[\]{}`_"']]).*$) # non-symbol
-                        # The double dash may not be followed by other operator characters
-                        # (then it would be an operator, not a comment)
+                           # The double dash may not be followed by other operator characters
+                           # (then it would be an operator, not a comment)
            )
     patterns:
       - include: '#comment_like'
@@ -223,16 +223,16 @@ patterns:
            # Deriving clause
          (?=(?<!')\bderiving\b(?!'))
            # Decreasing indentation
-         |(?=\}|;)      # Explicit indentation
-         |^(?!          # Implicit indentation: end match on newline *unless* the new line is either:
-             \1\s+\S    # - more indented, or
-           | \s*        # - starts with whitespace, followed by:
-             (?: $      #   - the end of the line (i.e. empty line), or
-             |\{-[^@]   #   - the start of a block comment, or
-             |--+       #   - the start of a single-line comment.
+         |(?=\}|;)         # Explicit indentation
+         |^(?!             # Implicit indentation: end match on newline *unless* the new line is either:
+             (?-x:\1)\s+\S # - more indented, or
+           | \s*           # - starts with whitespace, followed by:
+             (?: $         #   - the end of the line (i.e. empty line), or
+             |\{-[^@]      #   - the start of a block comment, or
+             |--+          #   - the start of a single-line comment.
                 (?![\p{S}\p{P}&&[^(),;\[\]{}`_"']]).*$) # non-symbol
-                        # The double dash may not be followed by other operator characters
-                        # (then it would be an operator, not a comment)
+                           # The double dash may not be followed by other operator characters
+                           # (then it would be an operator, not a comment)
            )
     patterns:
       - include: '#comment_like'
@@ -275,16 +275,16 @@ patterns:
           - include: '#type_signature'
     end: |
       (?x) # Detect end of type family by decreasing indentation:
-        (?=\}|;)       # Explicit indentation
-        |^(?!          # Implicit indentation: end match on newline *unless* the new line is either:
-            \1\s+\S    # - more indented, or
-          | \s*        # - starts with whitespace, followed by:
-            (?: $      #   - the end of the line (i.e. empty line), or
-            |\{-[^@]   #   - the start of a block comment, or
-            |--+       #   - the start of a single-line comment.
+        (?=\}|;)          # Explicit indentation
+        |^(?!             # Implicit indentation: end match on newline *unless* the new line is either:
+            (?-x:\1)\s+\S # - more indented, or
+          | \s*           # - starts with whitespace, followed by:
+            (?: $         #   - the end of the line (i.e. empty line), or
+            |\{-[^@]      #   - the start of a block comment, or
+            |--+          #   - the start of a single-line comment.
                (?![\p{S}\p{P}&&[^(),;\[\]{}`_"']]).*$) # non-symbol
-                       # The double dash may not be followed by other operator characters
-                       # (then it would be an operator, not a comment)
+                          # The double dash may not be followed by other operator characters
+                          # (then it would be an operator, not a comment)
           )
     patterns:
       - include: "#comment_like"
@@ -315,16 +315,16 @@ patterns:
           - include: '#type_signature'
     end: |
       (?x) # Detect end of type definition by decreasing indentation:
-        (?=\}|;)       # Explicit indentation
-        |^(?!          # Implicit indentation: end match on newline *unless* the new line is either:
-            \1\s+\S    # - more indented, or
-          | \s*        # - starts with whitespace, followed by:
-            (?: $      #   - the end of the line (i.e. empty line), or
-            |\{-[^@]   #   - the start of a block comment, or
-            |--+       #   - the start of a single-line comment.
+        (?=\}|;)          # Explicit indentation
+        |^(?!             # Implicit indentation: end match on newline *unless* the new line is either:
+            (?-x:\1)\s+\S # - more indented, or
+          | \s*           # - starts with whitespace, followed by:
+            (?: $         #   - the end of the line (i.e. empty line), or
+            |\{-[^@]      #   - the start of a block comment, or
+            |--+          #   - the start of a single-line comment.
                (?![\p{S}\p{P}&&[^(),;\[\]{}`_"']]).*$) # non-symbol
-                       # The double dash may not be followed by other operator characters
-                       # (then it would be an operator, not a comment)
+                          # The double dash may not be followed by other operator characters
+                          # (then it would be an operator, not a comment)
           )
     patterns:
       - include: '#comment_like'
@@ -345,16 +345,16 @@ patterns:
         # 'where' keyword
         (?=\b(?<!')(where)\b(?!'))
         # Decreasing indentation
-        |(?=\}|;)      # Explicit indentation
-        |^(?!          # Implicit indentation: end match on newline *unless* the new line is either:
-            \1\s+\S    # - more indented, or
-          | \s*        # - starts with whitespace, followed by:
-            (?: $      #   - the end of the line (i.e. empty line), or
-            |\{-[^@]   #   - the start of a block comment, or
-            |--+       #   - the start of a single-line comment.
+        |(?=\}|;)         # Explicit indentation
+        |^(?!             # Implicit indentation: end match on newline *unless* the new line is either:
+            (?-x:\1)\s+\S # - more indented, or
+          | \s*           # - starts with whitespace, followed by:
+            (?: $         #   - the end of the line (i.e. empty line), or
+            |\{-[^@]      #   - the start of a block comment, or
+            |--+          #   - the start of a single-line comment.
                (?![\p{S}\p{P}&&[^(),;\[\]{}`_"']]).*$) # non-symbol
-                       # The double dash may not be followed by other operator characters
-                       # (then it would be an operator, not a comment)
+                          # The double dash may not be followed by other operator characters
+                          # (then it would be an operator, not a comment)
           )
     name: meta.declaration.instance.haskell
     patterns:
@@ -370,16 +370,16 @@ patterns:
         # 'where' keyword
         (?=\b(?<!')(where)\b(?!'))
         # Decreasing indentation
-        |(?=\}|;)      # Explicit indentation
-        |^(?!          # Implicit indentation: end match on newline *unless* the new line is either:
-            \1\s+\S    # - more indented, or
-          | \s*        # - starts with whitespace, followed by:
-            (?: $      #   - the end of the line (i.e. empty line), or
-            |\{-[^@]   #   - the start of a block comment, or
-            |--+       #   - the start of a single-line comment.
+        |(?=\}|;)         # Explicit indentation
+        |^(?!             # Implicit indentation: end match on newline *unless* the new line is either:
+            (?-x:\1)\s+\S # - more indented, or
+          | \s*           # - starts with whitespace, followed by:
+            (?: $         #   - the end of the line (i.e. empty line), or
+            |\{-[^@]      #   - the start of a block comment, or
+            |--+          #   - the start of a single-line comment.
                (?![\p{S}\p{P}&&[^(),;\[\]{}`_"']]).*$) # non-symbol
-                       # The double dash may not be followed by other operator characters
-                       # (then it would be an operator, not a comment)
+                          # The double dash may not be followed by other operator characters
+                          # (then it would be an operator, not a comment)
           )
     name: meta.import.haskell
     patterns:
@@ -593,16 +593,16 @@ repository:
         end: >-
           (?x) # Detect end of deriving statement
             # Decreasing indentation
-             (?=\}|;)      # Explicit indentation
-            |^(?!          # Implicit indentation: end match on newline *unless* the new line is either:
-                \1\s+\S    # - more indented, or
-              | \s*        # - starts with whitespace, followed by:
-                (?: $      #   - the end of the line (i.e. empty line), or
-                |\{-[^@]   #   - the start of a block comment, or
-                |--+       #   - the start of a single-line comment.
+             (?=\}|;)         # Explicit indentation
+            |^(?!             # Implicit indentation: end match on newline *unless* the new line is either:
+                (?-x:\1)\s+\S # - more indented, or
+              | \s*           # - starts with whitespace, followed by:
+                (?: $         #   - the end of the line (i.e. empty line), or
+                |\{-[^@]      #   - the start of a block comment, or
+                |--+          #   - the start of a single-line comment.
                    (?![\p{S}\p{P}&&[^(),;\[\]{}`_"']]).*$) # non-symbol
-                           # The double dash may not be followed by other operator characters
-                           # (then it would be an operator, not a comment)
+                              # The double dash may not be followed by other operator characters
+                              # (then it would be an operator, not a comment)
               )
         patterns:
           - include: '#comment_like'
@@ -1014,16 +1014,16 @@ repository:
           '3': {name: keyword.other.role.haskell}
         end: >-
           (?x) # Detect end of block by decreasing indentation:
-            (?=\}|;)       # Explicit indentation
-            |^(?!          # Implicit indentation: end match on newline *unless* the new line is either:
-                \1\s+\S    # - more indented, or
-              | \s*        # - starts with whitespace, followed by:
-                (?: $      #   - the end of the line (i.e. empty line), or
-                |\{-[^@]   #   - the start of a block comment, or
-                |--+       #   - the start of a single-line comment.
+            (?=\}|;)          # Explicit indentation
+            |^(?!             # Implicit indentation: end match on newline *unless* the new line is either:
+                (?-x:\1)\s+\S # - more indented, or
+              | \s*           # - starts with whitespace, followed by:
+                (?: $         #   - the end of the line (i.e. empty line), or
+                |\{-[^@]      #   - the start of a block comment, or
+                |--+          #   - the start of a single-line comment.
                    (?![\p{S}\p{P}&&[^(),;\[\]{}`_"']]).*$) # non-symbol
-                           # The double dash may not be followed by other operator characters
-                           # (then it would be an operator, not a comment)
+                              # The double dash may not be followed by other operator characters
+                              # (then it would be an operator, not a comment)
               )
         name: meta.role-annotation.haskell
         patterns:
@@ -1082,16 +1082,16 @@ repository:
             ([(),;\[\]`{}_"']|[^\p{S}\p{P}])
         )
         # Decreasing indentation:
-        |(?=\}|;)      # Explicit indentation
-        |^(?!          # Implicit indentation: end match on newline *unless* the new line is either:
-            \1\s+\S    # - more indented, or
-          | \s*        # - starts with whitespace, followed by:
-            (?: $      #   - the end of the line (i.e. empty line), or
-            |\{-[^@]   #   - the start of a block comment, or
-            |--+       #   - the start of a single-line comment.
+        |(?=\}|;)         # Explicit indentation
+        |^(?!             # Implicit indentation: end match on newline *unless* the new line is either:
+            (?-x:\1)\s+\S # - more indented, or
+          | \s*           # - starts with whitespace, followed by:
+            (?: $         #   - the end of the line (i.e. empty line), or
+            |\{-[^@]      #   - the start of a block comment, or
+            |--+          #   - the start of a single-line comment.
                (?![\p{S}\p{P}&&[^(),;\[\]{}`_"']]).*$) # non-symbol
-                       # The double dash may not be followed by other operator characters
-                       # (then it would be an operator, not a comment)
+                          # The double dash may not be followed by other operator characters
+                          # (then it would be an operator, not a comment)
           )
   adt_constructor:
     patterns:
@@ -1303,18 +1303,19 @@ repository:
             # GADT constructor ends
             (?=\b(?<!'')deriving\b(?!'))
                   # Decreasing indentation
-            |(?=\}|;)      # Explicit indentation
-            |^(?!          # Implicit indentation: end match on newline *unless* the new line is either:
-                \1\s+\S    # - more indented, or
-              | \s*        # - starts with whitespace, followed by:
-                (?: $      #   - the end of the line (i.e. empty line), or
-                |\{-[^@](?:[^-]|-(?!\}))*$  # - a block comment that opens a multi-line
-                           #   comment (a closed '{- .. -}' followed by a constructor
-                           #   on the same line is a new constructor, not a continuation), or
-                |--+       #   - the start of a single-line comment.
+            |(?=\}|;)         # Explicit indentation
+            |^(?!             # Implicit indentation: end match on newline *unless* the new line is either:
+                (?-x:\1)\s+\S # - more indented, or
+              | \s*           # - starts with whitespace, followed by:
+                (?: $         #   - the end of the line (i.e. empty line), or
+                |\{-[^@](?:[^-]|-(?!\}))*$
+                              #   - the start of a block comment that is not closed on the
+                              #     same line (a closed '{- .. -}' followed by a constructor
+                              #     on the same line is a new constructor, not a continuation), or
+                |--+          #   - the start of a single-line comment.
                    (?![\p{S}\p{P}&&[^(),;\[\]{}`_"']]).*$) # non-symbol
-                           # The double dash may not be followed by other operator characters
-                           # (then it would be an operator, not a comment)
+                              # The double dash may not be followed by other operator characters
+                              # (then it would be an operator, not a comment)
               )
         patterns:
           - include: '#gadt_constructors'
@@ -1516,16 +1517,16 @@ repository:
                 ([(),;\[\]`{}_"']|[^\p{S}\p{P}])
               |(\#|@)-\}                             # End of annotation block (LiquidHaskell or pragma)
               # Decreasing indentation:
-              | (?=\}|;)     # Explicit indentation
-              |^(?!          # Implicit indentation: end match on newline *unless* the new line is either:
-                  \1\s*\S    # - equally indented, or
-                | \s*        # - starts with whitespace, followed by:
-                  (?: $      #   - the end of the line (i.e. empty line), or
-                  |\{-[^@]   #   - the start of a block comment, or
-                  |--+       #   - the start of a single-line comment.
+              | (?=\}|;)        # Explicit indentation
+              |^(?!             # Implicit indentation: end match on newline *unless* the new line is either:
+                  (?-x:\1)\s*\S # - equally indented, or
+                | \s*           # - starts with whitespace, followed by:
+                  (?: $         #   - the end of the line (i.e. empty line), or
+                  |\{-[^@]      #   - the start of a block comment, or
+                  |--+          #   - the start of a single-line comment.
                      (?![\p{S}\p{P}&&[^(),;\[\]{}`_"']]).*$) # non-symbol
-                             # The double dash may not be followed by other operator characters
-                             # (then it would be an operator, not a comment)
+                                # The double dash may not be followed by other operator characters
+                                # (then it would be an operator, not a comment)
                 )
             )
         patterns:
@@ -1863,16 +1864,16 @@ repository:
     name: meta.$3.foreign.haskell
     end: |
       (?x) # Detect end of FFI block by decreasing indentation:
-        (?=\}|;)       # Explicit indentation
-        |^(?!          # Implicit indentation: end match on newline *unless* the new line is either:
-            \1\s+\S    # - more indented, or
-          | \s*        # - starts with whitespace, followed by:
-            (?: $      #   - the end of the line (i.e. empty line), or
-            |\{-[^@]   #   - the start of a block comment, or
-            |--+       #   - the start of a single-line comment.
+        (?=\}|;)          # Explicit indentation
+        |^(?!             # Implicit indentation: end match on newline *unless* the new line is either:
+            (?-x:\1)\s+\S # - more indented, or
+          | \s*           # - starts with whitespace, followed by:
+            (?: $         #   - the end of the line (i.e. empty line), or
+            |\{-[^@]      #   - the start of a block comment, or
+            |--+          #   - the start of a single-line comment.
                (?![\p{S}\p{P}&&[^(),;\[\]{}`_"']]).*$) # non-symbol
-                       # The double dash may not be followed by other operator characters
-                       # (then it would be an operator, not a comment)
+                          # The double dash may not be followed by other operator characters
+                          # (then it would be an operator, not a comment)
           )
     patterns:
       - include: '#comment_like'
