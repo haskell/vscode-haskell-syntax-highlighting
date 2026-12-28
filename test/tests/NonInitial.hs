@@ -10,6 +10,11 @@ class C a where {} ; class D a where {}
 --                   ^^^^^ 	keyword.other.class.haskell
 --                         ^ storage.type.haskell
 
+data E a; class H a where { type I a }; w = 1
+--        ^^^^^ keyword.other.class.haskell
+--                                   ^ punctuation.brace.haskell
+--                                      ^^^^^ - meta.declaration.type.haskell
+
 type instance F Int = Char
 
 x = 3; type family F a; type instance F Int = Char; instance C Int ; data G a = MkG a Int
