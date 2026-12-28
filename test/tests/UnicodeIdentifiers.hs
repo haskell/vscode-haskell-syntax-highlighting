@@ -25,6 +25,15 @@ valʰ :: Int
 -- <---- entity.name.function.haskell
 --   ^^ keyword.operator.double-colon.haskell
 
+-- identifier continuation: \p{No}
+f₁ :: T₁ a₁
+-- <-- entity.name.function.haskell
+-- ^^ keyword.operator.double-colon.haskell
+--    ^^ storage.type.haskell
+--       ^^ variable.other.generic-type.haskell
+f₁ = in₁
+--   ^^^ - keyword.other.in.haskell
+
 -- type variable continuation: \p{Lo}
 type T xあ = xあ -> xあ
 --     ^^   ^^    ^^ variable.other.generic-type.haskell
