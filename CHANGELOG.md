@@ -40,6 +40,7 @@
   keyword elsewhere.
 - Don't highlight a constructor as a type when a later constructor of the same
   declaration has a context, e.g. `A` in `data T = A Int | forall a. Show a => B a`.
+- Highlight fixity declarations that are not at the start of a line.
 
 ## 3.8.0 - 14.06.2026
 
