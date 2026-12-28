@@ -21,3 +21,6 @@ colons :: forall (a :: (k :: l)). a -> (x :: a) -> k
 data X ( a :: ( x :: k ) ) :: k
 --       ^      ^    ^        ^ variable.other.generic-type.haskell
 --         ^^     ^^       ^^ keyword.operator.double-colon.haskell
+
+type T (a :: Type) b = [a]
+--     ^         ^ punctuation.paren.haskell

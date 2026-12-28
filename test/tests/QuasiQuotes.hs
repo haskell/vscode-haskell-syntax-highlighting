@@ -74,5 +74,32 @@
 --          ^^ keyword.operator.quasi-quotation.end.haskell
 --  ^^^^^^^^^^ meta.quasi-quotation.haskell
 
+-- The closing bracket ends a type annotation or declaration.
+
+    [| x :: Int |]
+--          ^^^ storage.type.haskell
+--              ^^ keyword.operator.quasi-quotation.end.haskell
+
+    [d| type family F a |]
+--                    ^ variable.other.generic-type.haskell
+--                      ^^ keyword.operator.quasi-quotation.end.haskell
+
+    [d| data T where MkT :: Int -> T |]
+--                                 ^ storage.type.haskell
+--                                   ^^ keyword.operator.quasi-quotation.end.haskell
+
+    [d| data T = A Int |] :: Quote m => m [Dec]
+--               ^ constant.other.haskell
+--                     ^^ keyword.operator.quasi-quotation.end.haskell
+--                           ^^^^^^^^^^^^^^^^^^ - meta.quasi-quotation.haskell
+
+-- Symbols directly after the opening bracket are in prefix position.
+
+    [|\x -> x|]
+--    ^ keyword.operator.lambda.haskell
+
+    [||$$x||]
+--     ^^ keyword.operator.prefix.double-dollar.haskell
+
     [ v | v <- [0..1] ]
 --  ^^^^^^^^^^^^^^^^^^^ -  meta.quasi-quotation.haskell
