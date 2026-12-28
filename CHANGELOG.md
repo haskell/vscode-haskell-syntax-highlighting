@@ -35,6 +35,9 @@
 - Properly end a type annotation at `|`, e.g. in `[ x :: Int | y <- xs ]`.
 - Highlight code that follows an explicit layout block on the same line, when the
   block starts on a later line than its `do`, `of`, `where` or `let`.
+- Highlight all forms of `deriving` in the same way, e.g. the type after `via` in
+  `deriving (Semigroup, Monoid) via (Sum Int)`, and no longer treat `via` as a
+  keyword elsewhere.
 
 ## 3.8.0 - 14.06.2026
 

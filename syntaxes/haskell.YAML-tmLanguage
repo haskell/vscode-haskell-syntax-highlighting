@@ -640,20 +640,25 @@ repository:
     captures:
       '1': {name: keyword.other.$1.haskell}
       '2': {name: keyword.control.$2.haskell}
+  # A deriving clause or a standalone deriving declaration, in any form: with or
+  # without parentheses, a deriving strategy or 'via'.
   deriving:
     patterns:
-      # Deriving (start of line)
-      - begin: '^(\s*)(deriving)\s+(?:(via|stock|newtype|anyclass)\s+)?'
+      # At the start of a line: ends with decreasing indentation.
+      - begin: '^(\s*)(deriving)\b(?![\p{N}''])'
         beginCaptures:
           '2': {name: keyword.other.deriving.haskell}
-          '3': {name: keyword.other.deriving.strategy.$3.haskell}
         end: >-
           (?x) # Detect end of deriving statement
+            # Next deriving clause
+             (?=(?<![\p{N}'])\bderiving\b(?![\p{N}']))
             # Decreasing indentation
-             (?=\}|;)         # Explicit indentation
+            |(?=\}|;)         # Explicit indentation
             |(?=\|\|?\]|⟧)    # Closing quotation bracket
             |^(?!             # Implicit indentation: end match on newline *unless* the new line is either:
                 (?-x:\1)\s+\S # - more indented, or
+              |               # - starting with the 'via' of this clause, or
+                \s+via\b(?![\p{N}'])
               | \s*           # - starts with whitespace, followed by:
                 (?: $         #   - the end of the line (i.e. empty line), or
                 |\{-[^@]      #   - the start of a block comment, or
@@ -662,7 +667,7 @@ repository:
                               # The double dash may not be followed by other operator characters
                               # (then it would be an operator, not a comment)
               )
-        patterns:
+        patterns: &deriving_contents
           - include: '#comment_like'
           - match: '(?<![\p{N}''])\b(instance)\b(?![\p{N}''])'
             name: keyword.other.instance.haskell
@@ -671,44 +676,19 @@ repository:
               '1': {name: keyword.other.deriving.strategy.$1.haskell }
           - include: '#type_signature'
         name: meta.deriving.haskell
-      # Deriving (not start of line, parenthesised type)
-      - begin: '(deriving)(?:\s+(stock|newtype|anyclass))?\s*(\()'
+      # Not at the start of a line: ends with the line, as we don't know the
+      # indentation, unless the next line starts with the 'via' of this clause.
+      - begin: '(?<![\p{N}''])\b(deriving)\b(?![\p{N}''])'
         beginCaptures:
           '1': {name: keyword.other.deriving.haskell}
-          '2': {name: "keyword.other.deriving.strategy.$2.haskell"}
-          '3': {name: punctuation.paren.haskell}
-        end: '(\))'
-        endCaptures:
-          '1': {name: punctuation.paren.haskell}
-        name: meta.deriving.haskell
-        patterns:
-          - include: '#type_signature'
-      # Deriving via (not start of line, unparenthesised type)
-      - begin: |
+        end: >-
           (?x)
-            (deriving)\s+
-              ([\p{Lu}\p{Lt}][\p{L}_\p{N}\p{Mn}']*)
-              \s+(via)\s+
-        beginCaptures:
-          '1': {name: keyword.other.deriving.haskell}
-          '2': {patterns: [{include: '#type_signature'}]}
-          '3': {name: keyword.other.deriving.strategy.via.haskell}
-        end: '(?=;|\}|\|\|?\]|⟧)|$'
-        patterns:
-          - include: '#type_signature'
+             (?=(?<![\p{N}'])\bderiving\b(?![\p{N}'])) # Next deriving clause
+            |(?=\}|;)                                  # Explicit indentation
+            |(?=\|\|?\]|⟧)                             # Closing quotation bracket
+            |^(?!\s+via\b(?![\p{N}']))                 # Next line
+        patterns: *deriving_contents
         name: meta.deriving.haskell
-      # Deriving (not start of line, unparenthesised type)
-      - match: |
-          (?x)
-            (deriving)(?:\s+(stock|newtype|anyclass))?\s+
-              ([\p{Lu}\p{Lt}][\p{L}_\p{N}\p{Mn}']*)
-        captures:
-          '1': {name: keyword.other.deriving.haskell}
-          '2': {name: "keyword.other.deriving.strategy.$2.haskell"}
-          '3': {patterns: [{include: '#type_signature'}]}
-        name: meta.deriving.haskell
-      - match: '(?<![\p{N}''])\b(via)\b(?![\p{N}''])'
-        name: keyword.other.deriving.strategy.via.haskell
   prefix_op:
     patterns:
       - comment: >
