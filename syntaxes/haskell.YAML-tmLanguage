@@ -916,6 +916,11 @@ repository:
            (?!\{)
            (?!--(?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]))
            (?!\|\|?\]|⟧) # Closing quotation bracket
+           (?! # Next constructor
+             (?<![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']])
+             \|
+             (?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']])
+           )
            [^({;}]
           |
            (?<paren>
