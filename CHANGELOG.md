@@ -13,6 +13,13 @@
   instances when `family`/`instance` is on a separate line.
 - Highlight `{-# OPAQUE foo #-}` pragma, thanks to [@bodigrim](http://github.com/bodigrim).
 - Support character literals in types ([#286](https://github.com/haskell/language-haskell/issues/286)).
+- Support Unicode subscripts and superscripts in identifiers, e.g. `x₁` or `in₂`.
+- Support all of the syntax enabled by `UnicodeSyntax`:
+    - highlight `⊸` as a function arrow,
+    - highlight `⟦ .. ⟧` quotations and `⦇ .. ⦈` arrow notation brackets,
+    - recognise `⤙` as the Unicode variant of `-<` (instead of `↢`),
+    - no longer treat `λ` as a variant of `\`,
+    - increase indentation after a trailing `→` or `⊸`, like after `->`.
 
 ## 3.8.0 - 14.06.2026
 

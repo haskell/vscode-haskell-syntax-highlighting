@@ -9,7 +9,7 @@ export function activate(context: vscode.ExtensionContext) {
         onEnterRules: [
             {
                 beforeText: vscode.workspace.getConfiguration('haskell').indentationRules.enabled
-                    ? /(\bif\b(?!')(.(?!then))*|\b(then|else|m?do|of|let|in|where)\b(?!')|=|->|>>=|>=>|=<<|(^(data)( |\t)+(\w|')+( |\t)*))( |\t)*$/
+                    ? /(\bif\b(?!')(.(?!then))*|\b(then|else|m?do|of|let|in|where)\b(?!')|=|->|→|⊸|>>=|>=>|=<<|(^(data)( |\t)+(\w|')+( |\t)*))( |\t)*$/
                     : MATCH_NOTHING_RE,
                 action: { indentAction: vscode.IndentAction.Indent }
             }

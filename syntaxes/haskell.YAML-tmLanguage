@@ -41,11 +41,11 @@ patterns:
     captures:
       '1': {name: punctuation.bracket.haskell}
       '2': {name: punctuation.bracket.haskell}
-  - begin: '(\b(?<!'')(module)|^(signature))(\b(?!''))'
+  - begin: '(\b(?<![\p{N}''])(module)|^(signature))(\b(?![\p{N}'']))'
     beginCaptures:
       '2': {name: keyword.other.module.haskell}
       '3': {name: keyword.other.signature.haskell}
-    end: '(?=\b(?<!'')where\b(?!''))'
+    end: '(?=\b(?<![\p{N}''])where\b(?![\p{N}'']))'
     name: meta.declaration.module.haskell
     patterns:
       - include: '#comment_like'
@@ -54,13 +54,13 @@ patterns:
       - match: '[a-z]+'
         name: invalid
   - include: '#ffi'
-  - begin: '(?:^(\s*)|(?<!'')\b)(class)(\b(?!''))'
+  - begin: '(?:^(\s*)|(?<![\p{N}''])\b)(class)(\b(?![\p{N}'']))'
     beginCaptures:
       '2': {name: keyword.other.class.haskell}
     end: >-
       (?x) # Detect end of class declaration:
                # 'where' keyword
-         (?=(?<!')\bwhere\b(?!'))
+         (?=(?<![\p{N}'])\bwhere\b(?![\p{N}']))
                # Decreasing indentation
          |(?=\}|;)         # Explicit indentation
          |^(?!             # Implicit indentation: end match on newline *unless* the new line is either:
@@ -69,7 +69,7 @@ patterns:
              (?: $         #   - the end of the line (i.e. empty line), or
              |\{-[^@]      #   - the start of a block comment, or
              |--+          #   - the start of a single-line comment.
-                (?![\p{S}\p{P}&&[^(),;\[\]{}`_"']]).*$) # non-symbol
+                (?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]).*$) # non-symbol
                            # The double dash may not be followed by other operator characters
                            # (then it would be an operator, not a comment)
            )
@@ -82,17 +82,17 @@ patterns:
   - name: 'meta.declaration.pattern.type.haskell'
     begin: |
       (?x)
-      (?:^(\s*)|(?<!')\b)(pattern)\b\s+
+      (?:^(\s*)|(?<![\p{N}'])\b)(pattern)\b\s+
       (?<pat>
         (?:
-          [\p{Lu}\p{Lt}][\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}']*
+          [\p{Lu}\p{Lt}][\p{L}_\p{N}\p{Mn}']*
         | \(\s*
-            :[\p{S}\p{P}&&[^(),;\[\]`{}_"']]*
+            :[\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]*
           \s*\)
         )
         (?:\s*,\s*\g<pat>)?
       )
-      \s+(::|∷)(?![\p{S}\p{P}&&[^(),;\[\]`{}_"'']])
+      \s+(::|∷)(?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"'']])
     beginCaptures:
       '2': {name: keyword.other.pattern.haskell}
       '3':
@@ -109,14 +109,14 @@ patterns:
             (?: $         #   - the end of the line (i.e. empty line), or
             |\{-[^@]      #   - the start of a block comment, or
             |--+          #   - the start of a single-line comment.
-               (?![\p{S}\p{P}&&[^(),;\[\]{}`_"']]).*$) # non-symbol
+               (?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]).*$) # non-symbol
                           # The double dash may not be followed by other operator characters
                           # (then it would be an operator, not a comment)
           )
     patterns:
       - include: '#type_signature'
   - name: 'meta.declaration.pattern.haskell'
-    begin: '(?:^(\s*)|(?<!'')\b)(pattern)\b(?!'')'
+    begin: '(?:^(\s*)|(?<![\p{N}''])\b)(pattern)\b(?![\p{N}''])'
     beginCaptures:
       '2': {name: keyword.other.pattern.haskell}
     end: |
@@ -128,7 +128,7 @@ patterns:
             (?: $         #   - the end of the line (i.e. empty line), or
             |\{-[^@]      #   - the start of a block comment, or
             |--+          #   - the start of a single-line comment.
-               (?![\p{S}\p{P}&&[^(),;\[\]{}`_"']]).*$) # non-symbol
+               (?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]).*$) # non-symbol
                           # The double dash may not be followed by other operator characters
                           # (then it would be an operator, not a comment)
           )
@@ -144,9 +144,9 @@ patterns:
         ((?:(?!
         # the equals symbol or the start of a single-line comment, or
           (?:
-            (?<![\p{S}\p{P}&&[^(),;\[\]`{}_"']]) # non-symbol
+            (?<![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]) # non-symbol
             (?:=|--+)
-            (?![\p{S}\p{P}&&[^(),;\[\]`{}_"']])  # non-symbol
+            (?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']])  # non-symbol
           )
         # the "where" or "deriving" keywords, or
         | (?:\b(?<!')(?:where|deriving)\b(?!'))
@@ -155,7 +155,7 @@ patterns:
         #
         ).)*)
         # 'where' on the same line (allowing intervening block comments)
-        (?=(?:\s|\{-(?:[^-]|-(?!\}))*-\})*\b(?<!'')where\b(?!''))
+        (?=(?:\s|\{-(?:[^-]|-(?!\}))*-\})*\b(?<![\p{N}''])where\b(?![\p{N}'']))
     beginCaptures:
       '2': {name: keyword.other.type.haskell}
       '3': {name: keyword.other.$3.haskell}
@@ -167,7 +167,7 @@ patterns:
     end: |
       (?x) # Detect end of data declaration:
                # Deriving clause
-         (?=(?<!')\bderiving\b(?!'))
+         (?=(?<![\p{N}'])\bderiving\b(?![\p{N}']))
                # Decreasing indentation
          |(?=\}|;)         # Explicit indentation
          |^(?!             # Implicit indentation: end match on newline *unless* the new line is either:
@@ -178,13 +178,13 @@ patterns:
                            #     so its indentation does not matter), or
              |\{-[^@]      #   - the start of a block comment, or
              |--+          #   - the start of a single-line comment.
-                (?![\p{S}\p{P}&&[^(),;\[\]{}`_"']]).*$) # non-symbol
+                (?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]).*$) # non-symbol
                            # The double dash may not be followed by other operator characters
                            # (then it would be an operator, not a comment)
            )
     patterns:
       - include: '#comment_like'
-      - match: '\b(?<!'')(where)\b(?!'')'
+      - match: '\b(?<![\p{N}''])(where)\b(?![\p{N}''])'
         name: keyword.other.where.haskell
       # Within the 'where' block, a top-level '{' is a layout brace, not record syntax.
       - include: '#gadt_explicit_layout'
@@ -200,9 +200,9 @@ patterns:
         (((?!
         # the equals symbol or the start of a single-line comment, or
           (?:
-            (?<![\p{S}\p{P}&&[^(),;\[\]`{}_"']]) # non-symbol
+            (?<![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]) # non-symbol
             (?:=|--+)
-            (?![\p{S}\p{P}&&[^(),;\[\]`{}_"']])  # non-symbol
+            (?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']])  # non-symbol
           )
         # the "where" or "deriving" keywords, or
         | (?:\b(?<!')(?:where|deriving)\b(?!'))
@@ -221,7 +221,7 @@ patterns:
     end: >-
       (?x) # Detect end of data declaration:
            # Deriving clause
-         (?=(?<!')\bderiving\b(?!'))
+         (?=(?<![\p{N}'])\bderiving\b(?![\p{N}']))
            # Decreasing indentation
          |(?=\}|;)         # Explicit indentation
          |^(?!             # Implicit indentation: end match on newline *unless* the new line is either:
@@ -230,7 +230,7 @@ patterns:
              (?: $         #   - the end of the line (i.e. empty line), or
              |\{-[^@]      #   - the start of a block comment, or
              |--+          #   - the start of a single-line comment.
-                (?![\p{S}\p{P}&&[^(),;\[\]{}`_"']]).*$) # non-symbol
+                (?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]).*$) # non-symbol
                            # The double dash may not be followed by other operator characters
                            # (then it would be an operator, not a comment)
            )
@@ -253,12 +253,12 @@ patterns:
         (((?!
         # the equals symbol or the start of a single-line comment, or
           (?:
-            (?<![\p{S}\p{P}&&[^(),;\[\]`{}_"']]) # non-symbol
+            (?<![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]) # non-symbol
             (?:=|--+)
-            (?![\p{S}\p{P}&&[^(),;\[\]`{}_"']])  # non-symbol
+            (?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']])  # non-symbol
           )
         # the "where" keyword, or
-        | \b(?<!')where\b(?!')
+        | \b(?<![\p{N}'])where\b(?![\p{N}'])
         # the start of a block comment, or
         | {-
         # explicit indentation.
@@ -282,7 +282,7 @@ patterns:
             (?: $         #   - the end of the line (i.e. empty line), or
             |\{-[^@]      #   - the start of a block comment, or
             |--+          #   - the start of a single-line comment.
-               (?![\p{S}\p{P}&&[^(),;\[\]{}`_"']]).*$) # non-symbol
+               (?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]).*$) # non-symbol
                           # The double dash may not be followed by other operator characters
                           # (then it would be an operator, not a comment)
           )
@@ -299,9 +299,9 @@ patterns:
         (((?!
         # the equals symbol, the start of a single-line comment, or a type signature
           (?:
-            (?<![\p{S}\p{P}&&[^(),;\[\]`{}_"']]) # non-symbol
+            (?<![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]) # non-symbol
             (?:=|--+|::|∷)
-            (?![\p{S}\p{P}&&[^(),;\[\]`{}_"']])  # non-symbol
+            (?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']])  # non-symbol
           )
         # the start of a block comment.
         | {-
@@ -322,7 +322,7 @@ patterns:
             (?: $         #   - the end of the line (i.e. empty line), or
             |\{-[^@]      #   - the start of a block comment, or
             |--+          #   - the start of a single-line comment.
-               (?![\p{S}\p{P}&&[^(),;\[\]{}`_"']]).*$) # non-symbol
+               (?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]).*$) # non-symbol
                           # The double dash may not be followed by other operator characters
                           # (then it would be an operator, not a comment)
           )
@@ -337,13 +337,13 @@ patterns:
       - *adt_declaration
       - include: '#gadt_where_body'
       - include: '#type_signature'
-  - begin: '(?:^(\s*)|(?<!'')\b)(instance)(\b(?!''))'
+  - begin: '(?:^(\s*)|(?<![\p{N}''])\b)(instance)(\b(?![\p{N}'']))'
     beginCaptures:
       '2': {name: keyword.other.instance.haskell}
     end: |
       (?x) # Detect end of instance declaration:
         # 'where' keyword
-        (?=\b(?<!')(where)\b(?!'))
+        (?=\b(?<![\p{N}'])(where)\b(?![\p{N}']))
         # Decreasing indentation
         |(?=\}|;)         # Explicit indentation
         |^(?!             # Implicit indentation: end match on newline *unless* the new line is either:
@@ -352,7 +352,7 @@ patterns:
             (?: $         #   - the end of the line (i.e. empty line), or
             |\{-[^@]      #   - the start of a block comment, or
             |--+          #   - the start of a single-line comment.
-               (?![\p{S}\p{P}&&[^(),;\[\]{}`_"']]).*$) # non-symbol
+               (?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]).*$) # non-symbol
                           # The double dash may not be followed by other operator characters
                           # (then it would be an operator, not a comment)
           )
@@ -362,13 +362,13 @@ patterns:
       - include: '#where'
       - include: '#type_signature'
   - begin: >-
-      (?:^(\s*)|(?<!')\b)(import)(\b(?!'))
+      (?:^(\s*)|(?<![\p{N}'])\b)(import)(\b(?![\p{N}']))
     beginCaptures:
       '2': {name: keyword.other.import.haskell}
     end: |
       (?x) # Detect end of import
         # 'where' keyword
-        (?=\b(?<!')(where)\b(?!'))
+        (?=\b(?<![\p{N}'])(where)\b(?![\p{N}']))
         # Decreasing indentation
         |(?=\}|;)         # Explicit indentation
         |^(?!             # Implicit indentation: end match on newline *unless* the new line is either:
@@ -377,7 +377,7 @@ patterns:
             (?: $         #   - the end of the line (i.e. empty line), or
             |\{-[^@]      #   - the start of a block comment, or
             |--+          #   - the start of a single-line comment.
-               (?![\p{S}\p{P}&&[^(),;\[\]{}`_"']]).*$) # non-symbol
+               (?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]).*$) # non-symbol
                           # The double dash may not be followed by other operator characters
                           # (then it would be an operator, not a comment)
           )
@@ -393,7 +393,7 @@ patterns:
           '2': {name: entity.name.package.haskell}
           '3': {name: punctuation.definition.string.end.haskell}
 
-      - match: '\b(?<!'')(qualified|as|hiding)\b(?!'')'
+      - match: '\b(?<![\p{N}''])(qualified|as|hiding)\b(?![\p{N}''])'
         captures:
           '1': {name: "keyword.other.$1.haskell"}
       - include: '#module_name'
@@ -408,7 +408,7 @@ patterns:
         patterns:
           - include: '#comment_like'
           - include: '#integer_literals'
-          - match: ':[\p{S}\p{P}&&[^(),;\[\]`{}_"'']]*'
+          - match: ':[\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"'']]*'
             name: constant.other.operator.infix.haskell
           - include: "#infix_op"
     name: meta.fixity-declaration.haskell
@@ -418,7 +418,7 @@ patterns:
   - include: '#reserved_symbol'
   - include: '#fun_decl'
   - include: '#qualifier'
-  - match: ':[\p{S}\p{P}&&[^(),;\[\]`{}_"'']]*'
+  - match: ':[\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"'']]*'
     name: constant.other.operator.infix.haskell
   - include: '#data_constructor'
   - include: '#prefix_op'
@@ -440,6 +440,16 @@ patterns:
       '1': {name: punctuation.paren.haskell}
     endCaptures:
       '1': {name: punctuation.paren.haskell}
+    patterns:
+      - include: '#comma'
+      - include: '$self'
+  # Arrow notation control operator brackets.
+  - begin: '⦇'
+    end: '⦈'
+    beginCaptures:
+      '0': {name: punctuation.paren.haskell}
+    endCaptures:
+      '0': {name: punctuation.paren.haskell}
     patterns:
       - include: '#comma'
       - include: '$self'
@@ -467,10 +477,10 @@ repository:
   comments:
     patterns:
       # Haddock block: consecutive double-dashed lines, the first one starting with `-- |` or `-- $`
-      - begin: '(?:^(\s*)|(?<!'')\b)(--\s[\|\$])'
+      - begin: '(?:^(\s*)|(?<![\p{N}''])\b)(--\s[\|\$])'
         beginCaptures:
           '2': {name: punctuation.whitespace.comment.leading.haskell}
-        end: '(?=^(?!\1--+(?![\p{S}\p{P}&&[^(),;\[\]`{}_"'']])))'
+        end: '(?=^(?!\1--+(?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"'']])))'
         name: comment.block.documentation.haskell
       # Haddock inline annotation (not necessarily at the start of a line)
       - begin: '(^[ \t]+)?(--\s[\^\*])'
@@ -488,7 +498,7 @@ repository:
         patterns:
           - include: '#block_comment'
       - begin: >-
-          (^[ \t]+)?(?=--+(?![\p{S}\p{P}&&[^(),;\[\]`{}_"']]))
+          (^[ \t]+)?(?=--+(?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]))
         beginCaptures:
           '1': {name: punctuation.whitespace.comment.leading.haskell}
         comment: 'Operators may begin with ''--'' as long as they are not entirely composed of ''-'' characters. This means comments can''t be immediately followed by an allowable operator character.'
@@ -515,7 +525,7 @@ repository:
     patterns:
       - begin: >-
           (?x)
-            (?<!')\b(where)
+            (?<![\p{N}'])\b(where)
             \s*(\{)(?!-)
         end: '(\})'
         beginCaptures:
@@ -527,7 +537,7 @@ repository:
           - include: '$self'
           - match: ';'
             name: punctuation.semicolon.haskell
-      - match: '\b(?<!'')(where)\b(?!'')'
+      - match: '\b(?<![\p{N}''])(where)\b(?![\p{N}''])'
         name: keyword.other.where.haskell
   explicit_layout_block:
     # An explicitly laid-out block (delimited by braces and semicolons),
@@ -549,7 +559,7 @@ repository:
       # immediately followed by an explicit layout block opening brace.
       - begin: >-
           (?x)
-            (?:(?<!')\b(?:(where|let|m?do)|(of))|(\\\s*case(?:s)?))
+            (?:(?<![\p{N}'])\b(?:(where|let|m?do)|(of))|(\\\s*case(?:s)?))
             \s*(\{)(?!-)
         end: '(\})'
         beginCaptures:
@@ -566,20 +576,20 @@ repository:
       # A layout herald keyword followed by an opening brace on a later line.
       - begin: >-
           (?x)
-            (?<!')\b(?:(where|let)|(m?do)|(of))\b(?!')
-            (?=\s*(?:--+(?![\p{S}\p{P}&&[^(),;\[\]`{}_"']])|\{-|$))
+            (?<![\p{N}'])\b(?:(where|let)|(m?do)|(of))\b(?![\p{N}'])
+            (?=\s*(?:--+(?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']])|\{-|$))
         beginCaptures:
           '1': {name: keyword.other.$1.haskell}
           '2': {name: keyword.control.$2.haskell}
           '3': {name: keyword.control.of.haskell}
         end: >-
           (?x)
-            ^(?=\s*(?!\{|--+(?![\p{S}\p{P}&&[^(),;\[\]`{}_"']]))\S)
+            ^(?=\s*(?!\{|--+(?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]))\S)
         patterns:
           - include: '#comment_like'
           - include: '#explicit_layout_block'
   keyword:
-    match: '\b(?<!'')(?:(where|let|in|default)|(m?do|if|then|else|case(?:s)?|of|proc|rec))\b(?!'')'
+    match: '\b(?<![\p{N}''])(?:(where|let|in|default)|(m?do|if|then|else|case(?:s)?|of|proc|rec))\b(?![\p{N}''])'
     captures:
       '1': {name: keyword.other.$1.haskell}
       '2': {name: keyword.control.$2.haskell}
@@ -600,15 +610,15 @@ repository:
                 (?: $         #   - the end of the line (i.e. empty line), or
                 |\{-[^@]      #   - the start of a block comment, or
                 |--+          #   - the start of a single-line comment.
-                   (?![\p{S}\p{P}&&[^(),;\[\]{}`_"']]).*$) # non-symbol
+                   (?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]).*$) # non-symbol
                               # The double dash may not be followed by other operator characters
                               # (then it would be an operator, not a comment)
               )
         patterns:
           - include: '#comment_like'
-          - match: '(?<!'')\b(instance)\b(?!'')'
+          - match: '(?<![\p{N}''])\b(instance)\b(?![\p{N}''])'
             name: keyword.other.instance.haskell
-          - match: '(?<!'')\b(via|stock|newtype|anyclass)\b(?!'')'
+          - match: '(?<![\p{N}''])\b(via|stock|newtype|anyclass)\b(?![\p{N}''])'
             captures:
               '1': {name: keyword.other.deriving.strategy.$1.haskell }
           - include: '#type_signature'
@@ -638,7 +648,7 @@ repository:
           '5': {name: keyword.other.deriving.strategy.via.haskell}
           '6': {patterns: [{include: '#type_signature'}]}
         name: meta.deriving.haskell
-      - match: '(?<!'')\b(via)\b(?!'')'
+      - match: '(?<![\p{N}''])\b(via)\b(?![\p{N}''])'
         name: keyword.other.deriving.strategy.via.haskell
   prefix_op:
     patterns:
@@ -647,7 +657,7 @@ repository:
           instead, it should be matched as a comment.
         match: >-
           (?x)
-            (\()\s*(?!(?:--+|\.\.)\))(\#+|[\p{S}\p{P}&&[^(),;\[\]`{}_"']]+)\s*(\))
+            (\()\s*(?!(?:--+|\.\.)\))(\#+|[\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]+)\s*(\))
         captures:
           '1': {name: punctuation.paren.haskell}
           '2': {name: entity.name.function.infix.haskell}
@@ -656,8 +666,8 @@ repository:
     patterns:
       - match: >-
           (?x)
-            ((?:(?<!'')('')?[\p{Lu}\p{Lt}][\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}'']*\.)*)
-              (\#+|[\p{S}\p{P}&&[^(),;\[\]`{}_"']]+)
+            ((?:(?<!'')('')?[\p{Lu}\p{Lt}][\p{L}_\p{N}\p{Mn}'']*\.)*)
+              (\#+|[\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]+)
         comment: >
           In case this regex seems overly general, note that Haskell permits
           the definition of new operators which can be nearly any string of
@@ -667,7 +677,7 @@ repository:
           '2': {name: entity.name.namespace.haskell}
           '3': {name: keyword.operator.infix.haskell}
       - match: >-
-          (`)((?:[\p{Lu}\p{Lt}][\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}'']*\.)*)([\p{Ll}\p{Lu}\p{Lt}\p{Lm}\p{Lo}_][\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}'']*)(`)
+          (`)((?:[\p{Lu}\p{Lt}][\p{L}_\p{N}\p{Mn}'']*\.)*)([\p{Ll}\p{Lu}\p{Lt}\p{Lm}\p{Lo}_][\p{L}_\p{N}\p{Mn}'']*)(`)
         captures:
           '1': {name: punctuation.backtick.haskell}
           '2': {name: entity.name.namespace.haskell}
@@ -691,7 +701,7 @@ repository:
     name: meta.declaration.exports.haskell
     patterns:
       - include: '#comment_like'
-      - match: '\b(?<!'')(module)\b(?!'')'
+      - match: '\b(?<![\p{N}''])(module)\b(?![\p{N}''])'
         captures:
           '1': {name: keyword.other.module.haskell}
       - include: '#comma'
@@ -709,22 +719,22 @@ repository:
       - include: '#comment_like'
       - include: '#record_wildcard'
       - match: >-
-          (\()\s*(:[\p{S}\p{P}&&[^(),;\[\]`{}_"']]*)\s*(\))
+          (\()\s*(:[\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]*)\s*(\))
         name: constant.other.operator.prefix.haskell
       - include: '#export_constructs'
       - include: '#comma'
   export_constructs:
     patterns:
       - include: '#comment_like'
-      - begin: '\b(?<!'')(pattern|data)\b(?!'')'
+      - begin: '\b(?<![\p{N}''])(pattern|data)\b(?![\p{N}''])'
         beginCaptures:
           '1': {name: keyword.other.$1.haskell}
         end: >-
          (?x)
             # Data constructor
-            ([\p{Lu}\p{Lt}][\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}']*)
+            ([\p{Lu}\p{Lt}][\p{L}_\p{N}\p{Mn}']*)
             # Prefix form of symbolic constructor
-            | (\()\s*(:[\p{S}\p{P}&&[^(),;\[\]`{}_"']]+)\s*(\))
+            | (\()\s*(:[\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]+)\s*(\))
         endCaptures:
           '1': {name: constant.other.haskell}
           '2': {name: punctuation.paren.haskell}
@@ -732,7 +742,7 @@ repository:
           '4': {name: punctuation.paren.haskell}
         patterns:
           - include: '#comment_like'
-      - begin: '\b(?<!'')(type)\b(?!'')'
+      - begin: '\b(?<![\p{N}''])(type)\b(?![\p{N}''])'
         beginCaptures:
           '1': {name: keyword.other.type.haskell}
         end: '(?=,|\))'
@@ -745,13 +755,13 @@ repository:
       - include: '#record_wildcard'
       - include: '#reserved_symbol'
       - match: >-
-          (\()\s*(:[\p{S}\p{P}&&[^(),;\[\]`{}_"']]*)\s*(\))
+          (\()\s*(:[\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]*)\s*(\))
         name: storage.type.operator.haskell
       - match: >-
-          (?<!')\b[\p{Ll}_\p{Lm}\p{Lo}][\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}']*
+          (?<![\p{N}'])\b[\p{Ll}_\p{Lm}\p{Lo}][\p{L}_\p{N}\p{Mn}']*
         name: entity.name.function.haskell
       - match: >-
-          (?<!')\b[\p{Lu}\p{Lt}][\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}']*
+          (?<![\p{N}'])\b[\p{Lu}\p{Lt}][\p{L}_\p{N}\p{Mn}']*
         name: storage.type.haskell
       - include: '#prefix_op'
   comma:
@@ -759,7 +769,7 @@ repository:
     name: punctuation.separator.comma.haskell
   module_name:
     match: >-
-      (?<conid>[\p{Lu}\p{Lt}][\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}']*(\.\g<conid>)?)
+      (?<conid>[\p{Lu}\p{Lt}][\p{L}_\p{N}\p{Mn}']*(\.\g<conid>)?)
     name: entity.name.namespace.haskell
   pragma:
     begin: '\{-#'
@@ -771,7 +781,7 @@ repository:
       # LANGUAGE extensions (as of GHC 10.0)
       - begin: >-
           (?xi)
-          \b(?<!')(LANGUAGE)\b(?!')
+          \b(?<![\p{N}'])(LANGUAGE)\b(?![\p{N}'])
         end: '(?=#-\})'
         beginCaptures:
           '1': {name: keyword.other.preprocessor.pragma.haskell}
@@ -779,37 +789,37 @@ repository:
           - include: '#comments'
           - match: >-
               (?x)
-                \b(?<!')
+                \b(?<![\p{N}'])
                 (?:No)?
                 (?:AutoDeriveTypeable|DatatypeContexts|DoRec|IncoherentInstances|MonadFailDesugaring|MonoPatBinds|NullaryTypeClasses|OverlappingInstances|PatternSignatures|PolymorphicComponents|Rank2Types|RecordPuns|RelaxedPolyRec|TypeInType)
-                \b(?!')
+                \b(?![\p{N}'])
             name: invalid.deprecated
           - match: >-
               (?x)
-                \b(?<!')
+                \b(?<![\p{N}'])
                 (Haskell98|Haskell2010|GHC2021|GHC2024)
-                \b(?!')
+                \b(?![\p{N}'])
             captures:
               '1': {name: keyword.other.preprocessor.language-standard.haskell}
           - match: >-
               (?x)
-                \b(?<!')
+                \b(?<![\p{N}'])
                 (
                 (?:No)?
                 (?:AllowAmbiguousTypes|AlternativeLayoutRuleTransitional|AlternativeLayoutRule|ApplicativeDo|Arrows|BangPatterns|BinaryLiterals|BlockArguments|CApiFFI|CPP|CUSKs|ConstrainedClassMethods|ConstraintKinds|DataKinds|DefaultSignatures|DeepSubsumption|DeriveAnyClass|DeriveDataTypeable|DeriveFoldable|DeriveFunctor|DeriveGeneric|DeriveLift|DeriveTraversable|DerivingStrategies|DerivingVia|DisambiguateRecordFields|DoAndIfThenElse|DuplicateRecordFields|EmptyCase|EmptyDataDecls|EmptyDataDeriving|ExistentialQuantification|ExplicitForAll|ExplicitLevelImports|ExplicitNamespaces|ExtendedDefaultRules|ExtendedLiterals|FieldSelectors|FlexibleContexts|FlexibleInstances|ForeignFunctionInterface|FunctionalDependencies|GADTSyntax|GADTs|GHCForeignImportPrim|Generali(?:s|z)edNewtypeDeriving|HexFloatLiterals|ImplicitParams|ImplicitPrelude|ImplicitStagePersistence|ImportQualifiedPost|ImpredicativeTypes|InstanceSigs|InterruptibleFFI|JavaScriptFFI|KindSignatures|LambdaCase|LexicalNegation|LiberalTypeSynonyms|LinearTypes|ListTuplePuns|MagicHash|Modifiers|MonadComprehensions|MonoLocalBinds|MonomorphismRestriction|MultiParamTypeClasses|MultiWayIf|MultilineStrings|NPlusKPatterns|NamedDefaults|NamedFieldPuns|NamedWildCards|NegativeLiterals|NondecreasingIndentation|NumDecimals|NumericUnderscores|OrPatterns|OverloadedLabels|OverloadedLists|OverloadedRecordDot|OverloadedRecordUpdate|OverloadedStrings|PackageImports|ParallelArrays|ParallelListComp|PartialTypeSignatures|PatternGuards|PatternSynonyms|PolyKinds|PostfixOperators|QualifiedDo|QualifiedStrings|QuantifiedConstraints|QuasiQuotes|RankNTypes|RebindableSyntax|RecordWildCards|RecursiveDo|RelaxedLayout|RequiredTypeArguments|RoleAnnotations|ScopedTypeVariables|StandaloneDeriving|StandaloneKindSignatures|StarIsType|StaticPointers|StrictData|Strict|TemplateHaskellQuotes|TemplateHaskell|TraditionalRecordSyntax|TransformListComp|TupleSections|TypeAbstractions|TypeApplications|TypeData|TypeFamilies|TypeFamilyDependencies|TypeOperators|TypeSynonymInstances|UnboxedSums|UnboxedTuples|UndecidableInstances|UndecidableSuperClasses|UnicodeSyntax|UnliftedDatatypes|UnliftedFFITypes|UnliftedNewtypes|ViewPatterns)
                 )
-                \b(?!')
+                \b(?![\p{N}'])
             captures:
               '1': {name: keyword.other.preprocessor.extension.haskell}
           - include: '#comma'
       - begin: >-
           (?xi)
-            \b(?<!')(SPECIALI(?:S|Z)E)
+            \b(?<![\p{N}'])(SPECIALI(?:S|Z)E)
             (?:
             \s*( \[ [^\[\]]* \])?\s*
             |\s+
             )
-            (instance)\b(?!')
+            (instance)\b(?![\p{N}'])
         end: '(?=#-\})'
         beginCaptures:
           '1': {name: keyword.other.preprocessor.pragma.haskell}
@@ -821,8 +831,8 @@ repository:
           - include: '#type_signature'
       - begin: >-
           (?xi)
-            \b(?<!')(SPECIALI(?:S|Z)E)\b(?!')
-            (?:\s+(INLINE)\b(?!'))?
+            \b(?<![\p{N}'])(SPECIALI(?:S|Z)E)\b(?![\p{N}'])
+            (?:\s+(INLINE)\b(?![\p{N}']))?
             (?:\s*(\[ [^\[\]]* \])?)
             \s*
         end: '(?=#-\})'
@@ -836,12 +846,12 @@ repository:
           - include: '$self'
       - match: >-
           (?xi)
-          \b(?<!')
+          \b(?<![\p{N}'])
             (LANGUAGE|OPTIONS_GHC|OPTIONS_HADDOCK|OPTIONS|INCLUDE
             |MINIMAL|UNPACK|OVERLAPS|INCOHERENT
             |NOUNPACK|SOURCE|OVERLAPPING|OVERLAPPABLE|INLINE
             |NOINLINE|INLINE?ABLE|CONLIKE|LINE|COLUMN|RULES
-            |COMPLETE|OPAQUE)\b(?!')
+            |COMPLETE|OPAQUE)\b(?![\p{N}'])
         name: keyword.other.preprocessor.haskell
       - begin: '(?i)\b(DEPRECATED|WARNING)\b'
         beginCaptures:
@@ -861,7 +871,7 @@ repository:
       (?x)
         ((?:
            (?!\{)
-           (?!--(?![\p{S}\p{P}&&[^(),;\[\]`{}_"']]))
+           (?!--(?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]))
            [^({]
           |
            (?<paren>
@@ -875,9 +885,9 @@ repository:
           |
            \{-(?:[^-]|-(?!\}))*-\}
         )*)
-        (?<![\p{S}\p{P}&&[^(),;\[\]`{}_"']])
+        (?<![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']])
         (=>|⇒)
-        (?![\p{S}\p{P}&&[^(),;\[\]`{}_"']])
+        (?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']])
     captures:
       '1':
          patterns:
@@ -904,9 +914,9 @@ repository:
             - match: >-
                 (?x)
                   (\S*)\s*
-                  (?<![\p{S}\p{P}&&[^(),;\[\]`{}_"']])
+                  (?<![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']])
                   (::|∷|=)
-                  (?![\p{S}\p{P}&&[^(),;\[\]`{}_"']])
+                  (?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']])
               captures:
                 '1':
                   patterns:
@@ -924,14 +934,14 @@ repository:
   data_constructor:
     patterns:
       - match: >-
-          \b(?<!')[\p{Lu}\p{Lt}][\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}']*(?![\.'\w])
+          \b(?<![\p{N}'])[\p{Lu}\p{Lt}][\p{L}_\p{N}\p{Mn}']*(?![\.'\w])
         name: constant.other.haskell
       - match: >-
-          (\()\s*(:[\p{S}\p{P}&&[^(),;\[\]`{}_"']]*)\s*(\))
+          (\()\s*(:[\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]*)\s*(\))
         name: constant.other.operator.haskell
   qualifier:
     match: >-
-      \b(?<!')[\p{Lu}\p{Lt}][\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}']*\.
+      \b(?<![\p{N}'])[\p{Lu}\p{Lt}][\p{L}_\p{N}\p{Mn}']*\.
     name: entity.name.namespace.haskell
   record_decl:
     begin: '({)(?!-)'
@@ -958,8 +968,8 @@ repository:
   record_decl_field:
     begin: |
       (?x)
-        (?:([\p{Ll}_\p{Lm}\p{Lo}][\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}']*)
-          |(\()\s*([\p{S}\p{P}&&[^(),;\[\]`{}_"']]+)\s*(\))
+        (?:([\p{Ll}_\p{Lm}\p{Lo}][\p{L}_\p{N}\p{Mn}']*)
+          |(\()\s*([\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]+)\s*(\))
         )
     end: '(,)|(?=})'
     beginCaptures:
@@ -978,17 +988,17 @@ repository:
   record_wildcard:
     match: >-
       (?x)
-        (?<![\p{S}\p{P}&&[^(),;\[\]`{}_"']])
+        (?<![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']])
         (\.\.)
-        (?![\p{S}\p{P}&&[^(),;\[\]`{}_"']])
+        (?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']])
     captures:
       '1': {name: variable.other.member.wildcard.haskell}
   record_field:
     patterns:
       - begin: |
           (?x)
-            (?:([\p{Ll}\p{Lu}\p{Lt}\p{Lm}\p{Lo}_][\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}\.']*)
-              |(\()\s*([\p{S}\p{P}&&[^(),;\[\]`{}_"']]+)\s*(\))
+            (?:([\p{Ll}\p{Lu}\p{Lt}\p{Lm}\p{Lo}_][\p{L}_\p{N}\p{Mn}\.']*)
+              |(\()\s*([\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]+)\s*(\))
             )
         end: '(,)|(?=})'
         beginCaptures:
@@ -1008,7 +1018,7 @@ repository:
       - include: '#record_wildcard'
   role_annotation:
     patterns:
-      - begin: '(?:^(\s*)|(?<!'')\b)(type)\s+(role)\b(?!'')'
+      - begin: '(?:^(\s*)|(?<![\p{N}''])\b)(type)\s+(role)\b(?![\p{N}''])'
         beginCaptures:
           '2': {name: keyword.other.type.haskell}
           '3': {name: keyword.other.role.haskell}
@@ -1021,7 +1031,7 @@ repository:
                 (?: $         #   - the end of the line (i.e. empty line), or
                 |\{-[^@]      #   - the start of a block comment, or
                 |--+          #   - the start of a single-line comment.
-                   (?![\p{S}\p{P}&&[^(),;\[\]{}`_"']]).*$) # non-symbol
+                   (?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]).*$) # non-symbol
                               # The double dash may not be followed by other operator characters
                               # (then it would be an operator, not a comment)
               )
@@ -1029,7 +1039,7 @@ repository:
         patterns:
           - include: '#comment_like'
           - include: '#type_constructor'
-          - match: '\b(?<!'')(nominal|representational|phantom)\b(?!'')'
+          - match: '\b(?<![\p{N}''])(nominal|representational|phantom)\b(?![\p{N}''])'
             captures:
               '1': {name: "keyword.other.role.$1.haskell"}
   string_escapes:
@@ -1049,16 +1059,16 @@ repository:
       (?x)^(\s*)
         (?<fn>
           (?:
-            [\p{Ll}_\p{Lm}\p{Lo}][\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}']*\#*
+            [\p{Ll}_\p{Lm}\p{Lo}][\p{L}_\p{N}\p{Mn}']*\#*
           | \(\s*
               (?!--+\))
-              [\p{S}\p{P}&&[^(),:;\[\]`{}_"']]
-              [\p{S}\p{P}&&[^(),;\[\]`{}_"']]*
+              [\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,:;`_"']]
+              [\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]*
             \s*\)
           )
           (?:\s*,\s*\g<fn>)?
         )
-        \s*(?<![\p{S}\p{P}&&[^(),;\[\]{}`_"']])(::|∷)(?![\p{S}\p{P}&&[^(),;\[\]{}`_"']])
+        \s*(?<![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']])(::|∷)(?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']])
     beginCaptures:
       '2':
         name: entity.name.function.haskell
@@ -1075,11 +1085,11 @@ repository:
           # To the left of a reserved symbolic keyword such as = or <-
         (?=
             # non-symbolic character
-            (?<![\p{S}\p{P}&&[^(),;\[\]`{}_"']])
+            (?<![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']])
             # symbolic keyword except (->)
-            ((<-|←)|(=)|(-<|↢)|(-<<|⤛))
+            ((<-|←)|(=)|(-<|⤙)|(-<<|⤛))
             # non-symbolic character
-            ([(),;\[\]`{}_"']|[^\p{S}\p{P}])
+            ([,;`_"']|[^\p{S}\p{Pc}\p{Pd}\p{Po}])
         )
         # Decreasing indentation:
         |(?=\}|;)         # Explicit indentation
@@ -1089,7 +1099,7 @@ repository:
             (?: $         #   - the end of the line (i.e. empty line), or
             |\{-[^@]      #   - the start of a block comment, or
             |--+          #   - the start of a single-line comment.
-               (?![\p{S}\p{P}&&[^(),;\[\]{}`_"']]).*$) # non-symbol
+               (?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]).*$) # non-symbol
                           # The double dash may not be followed by other operator characters
                           # (then it would be an operator, not a comment)
           )
@@ -1098,9 +1108,9 @@ repository:
       - include: '#comment_like'
       - begin: >-
           (?x)
-            (?<![\p{S}\p{P}&&[^(),;\[\]`{}_"']]) # non-symbol
+            (?<![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]) # non-symbol
             (?:(=)|(\|))
-            (?![\p{S}\p{P}&&[^(),;\[\]`{}_"']])  # non-symbol
+            (?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']])  # non-symbol
         beginCaptures:
           '1': {name: keyword.operator.eq.haskell}
           '2': {name: keyword.operator.pipe.haskell}
@@ -1110,7 +1120,7 @@ repository:
               # First argument
               (?:
               # Simple type
-                (?<!')\b((?:[\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}'\.])+)
+                (?<![\p{N}'])\b((?:[\p{L}_\p{N}\p{Mn}'\.])+)
               # Type inside balanced parentheses
               | ('? # Optional promotion tick
                   (?<paren>
@@ -1137,20 +1147,20 @@ repository:
               # Then either
               \s*
                 # - a symbolic infix constructor, or
-              (?:(?<![\p{S}\p{P}&&[^(),;\[\]`{}_"']])(:[\p{S}\p{P}&&[^(),;\[\]`{}_"']]*)
+              (?:(?<![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']])(:[\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]*)
                 # - an alphabetic infix constructor
-              | (`)([\p{Lu}\p{Lt}][\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}']*)(`)
+              | (`)([\p{Lu}\p{Lt}][\p{L}_\p{N}\p{Mn}']*)(`)
               )
             ) # Otherwise, prefix data constructor, either:
             | # - an alphabetic data constructor e.g. "Cons_123"
-              (?:(?<!')\b([\p{Lu}\p{Lt}][\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}']*))
+              (?:(?<![\p{N}'])\b([\p{Lu}\p{Lt}][\p{L}_\p{N}\p{Mn}']*))
               # Reject if this looks like a qualified type, e.g. "C args =>"
               (?!
                 (?: # Match allowed intermediate tokens between the word and the '=>'
                     # Note: we don't use inner '+' quantifier, to avoid excessive backtracking.
 
                   # Valid characters: letters, digits, allowed symbols, spaces, and tabs
-                  [\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}'\., \t]
+                  [\p{L}_\p{N}\p{Mn}'\., \t]
 
                   # OR a newline, but ONLY if strictly followed by indentation (tabs or spaces)
                   # (This prevents the lookahead from bleeding into unindented top-level declarations)
@@ -1162,20 +1172,20 @@ repository:
                 )*
 
                 # ... and a constraint arrow '=>' (not part of a larger custom operator such as '==>')
-                (?<![\p{S}\p{P}&&[^(),;\[\]`{}_"']])
+                (?<![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']])
                 (=>|⇒)
-                (?![\p{S}\p{P}&&[^(),;\[\]`{}_"']])
+                (?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']])
               )
             | # - a symbolic (prefix) data constructor
-              (\()\s*(:[\p{S}\p{P}&&[^(),;\[\]`{}_"']]*)\s*(\))
+              (\()\s*(:[\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]*)\s*(\))
             | # Otherwise, try to fail early to avoid excessive backtracking (https://github.com/haskell/language-haskell/issues/161)
                 # Fail when detecting a lowercase identifier and then something not starting with a tick or colon
-                (?=\b(?<!')(?!(?:forall|deriving)\s)[\p{Ll}_\p{Lm}\p{Lo}]\S+\s+[^`:])
+                (?=\b(?<![\p{N}'])(?!(?:forall|deriving)\s)[\p{Ll}_\p{Lm}\p{Lo}]\S+\s+[^`:])
                 # Fail when seeing another equal signs or pipe symbol
                |(?=
-                  (?<![\p{S}\p{P}&&[^(),;\[\]`{}_"']]) # non-symbol
+                  (?<![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]) # non-symbol
                   (?:=|\|)
-                  (?![\p{S}\p{P}&&[^(),;\[\]`{}_"']])  # non-symbol
+                  (?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']])  # non-symbol
                 )
         endCaptures:
           '1':
@@ -1205,7 +1215,7 @@ repository:
   # Handle the keywords 'family'/'instance' (reserved keywords in types) when
   # they appear on a separate line than 'type'/'data'/'newtype'.
   family_or_instance:
-    match: '\b(?<!'')(family|instance)\b(?!'')'
+    match: '\b(?<![\p{N}''])(family|instance)\b(?![\p{N}''])'
     captures:
       '1': {name: keyword.other.$1.haskell}
   # GADT syntax body with explicit layout using semicolons/braces.
@@ -1222,8 +1232,8 @@ repository:
         name: punctuation.semicolon.haskell
       - begin: >-
           (?x)
-            (\b(?<!')[\p{Lu}\p{Lt}][\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}']*) # named constructor
-           |(\()\s*(:[\p{S}\p{P}&&[^(),;\[\]`{}_"']]*)\s*(\))                 # prefix operator
+            (\b(?<![\p{N}'])[\p{Lu}\p{Lt}][\p{L}_\p{N}\p{Mn}']*)              # named constructor
+           |(\()\s*(:[\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]*)\s*(\))            # prefix operator
         beginCaptures:
           '1': {name: constant.other.haskell}
           '2': {name: punctuation.paren.haskell}
@@ -1248,21 +1258,21 @@ repository:
             \{-(?:[^-]|-(?!\}))*-\} # skipping over whole block comments, and
           | (?!                     # refusing to enter a comment:
               (?:
-                (?<![\p{S}\p{P}&&[^(),;\[\]`{}_"']]) # non-symbol
+                (?<![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]) # non-symbol
                 --+
-                (?![\p{S}\p{P}&&[^(),;\[\]{}`_"']])  # non-symbol
+                (?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']])  # non-symbol
               )
             | \{-
             ) .
           )*?
-          \b(?<!')where\b(?!')
+          \b(?<![\p{N}'])where\b(?![\p{N}'])
         )
     beginCaptures:
       '2':
         patterns:
           - include: '#comment_like'
           - include: '#family_or_instance'
-          - match: '\b(?<!'')(where)\b(?!'')'
+          - match: '\b(?<![\p{N}''])(where)\b(?![\p{N}''])'
             name: keyword.other.where.haskell
           - include: '#type_signature'
     # The body ends at the first line that is less indented than 'where' and is
@@ -1287,8 +1297,8 @@ repository:
              ^(\s*)
                 ((?:\{-(?:[^-]|-(?!\}))*-\}[ \t]*)*)
                 (?:
-                  (\b(?<!')[\p{Lu}\p{Lt}][\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}']*)
-                |(\()\s*(:[\p{S}\p{P}&&[^(),;\[\]`{}_"']]*)\s*(\))
+                  (\b(?<![\p{N}'])[\p{Lu}\p{Lt}][\p{L}_\p{N}\p{Mn}']*)
+                |(\()\s*(:[\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]*)\s*(\))
                 )
         beginCaptures:
           '2':
@@ -1301,7 +1311,7 @@ repository:
         end: |
           (?x)
             # GADT constructor ends
-            (?=\b(?<!'')deriving\b(?!'))
+            (?=\b(?<![\p{N}''])deriving\b(?![\p{N}']))
                   # Decreasing indentation
             |(?=\}|;)         # Explicit indentation
             |^(?!             # Implicit indentation: end match on newline *unless* the new line is either:
@@ -1313,7 +1323,7 @@ repository:
                               #     same line (a closed '{- .. -}' followed by a constructor
                               #     on the same line is a new constructor, not a continuation), or
                 |--+          #   - the start of a single-line comment.
-                   (?![\p{S}\p{P}&&[^(),;\[\]{}`_"']]).*$) # non-symbol
+                   (?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]).*$) # non-symbol
                               # The double dash may not be followed by other operator characters
                               # (then it would be an operator, not a comment)
               )
@@ -1323,8 +1333,8 @@ repository:
       # or explicit layout.
       - begin: >-
           (?x)
-            (\b(?<!')[\p{Lu}\p{Lt}][\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}']*)  # named constructor
-           |(\()\s*(:[\p{S}\p{P}&&[^(),;\[\]`{}_"']]*)\s*(\))                  # prefix operator
+            (\b(?<![\p{N}'])[\p{Lu}\p{Lt}][\p{L}_\p{N}\p{Mn}']*)               # named constructor
+           |(\()\s*(:[\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]*)\s*(\))             # prefix operator
         beginCaptures:
           '1': {name: constant.other.haskell}
           '2': {name: punctuation.paren.haskell}
@@ -1350,8 +1360,8 @@ repository:
       (?x)
         (,)\s*
         (?:
-          (\b(?<!')[\p{Lu}\p{Lt}][\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}']*) # named constructor
-        |(\()\s*(:[\p{S}\p{P}&&[^(),;\[\]`{}_"']]*)\s*(\))                  # prefix operator
+          (\b(?<![\p{N}'])[\p{Lu}\p{Lt}][\p{L}_\p{N}\p{Mn}']*)              # named constructor
+        |(\()\s*(:[\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]*)\s*(\))             # prefix operator
         )
     captures:
       '1': {name: punctuation.separator.comma.haskell}
@@ -1395,10 +1405,10 @@ repository:
         name: meta.type-application.haskell
         patterns:
           - include: '#string_literal'
-      - begin: '(?<=[\s,;\[\]{}"])(@)(?=[\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}''])'
+      - begin: '(?<=[\s,;\[\]{}"])(@)(?=[\p{L}_\p{N}\p{Mn}''])'
         beginCaptures:
           '1': {name: keyword.operator.prefix.at.haskell}
-        end: '(?![\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}''])'
+        end: '(?![\p{L}_\p{N}\p{Mn}''])'
         name: meta.type-application.haskell
         patterns:
           - include: '#type_signature'
@@ -1445,7 +1455,7 @@ repository:
           '3': {name: punctuation.bracket.haskell}
         name: support.constant.empty-list.haskell
       - include: '#integer_literals'
-      - match: '(::|∷)(?![\p{S}\p{P}&&[^(),;\[\]`{}_"'']])'
+      - match: '(::|∷)(?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"'']])'
         name: keyword.operator.double-colon.haskell
       - include: '#forall'
       - match: '=>|⇒'
@@ -1489,32 +1499,32 @@ repository:
           - include: '#type_signature'
       - include: '#type_variable'
   double_colon:
-    match: '\s*(::|∷)(?![\p{S}\p{P}&&[^(),;\[\]`{}_"'']])\s*'
+    match: '\s*(::|∷)(?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"'']])\s*'
     captures:
       '1': {name: keyword.operator.double-colon.haskell}
   start_type_signature:
     patterns:
-      - begin: '^(\s*)(::|∷)(?![\p{S}\p{P}&&[^(),;\[\]{}`_"'']])\s*'
+      - begin: '^(\s*)(::|∷)(?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"'']])\s*'
         beginCaptures:
           '2': {name: keyword.operator.double-colon.haskell}
         end: >-
           (?x)
             # End type annotation when seeing one of:
             (?=
-              \#?\)                             # closing parenthesis
-              |\]                               # closing bracket
-              |,                                # comma
-              |(?<!')\b(in|then|else|of)\b(?!') # keyword
-              |                                 # symbolic keyword except (->)
-                (?<![\p{S}\p{P}&&[^(),;\[\]`{}_"']])
+              \#?\)                                           # closing parenthesis
+              |[\]⟧⦈]                                         # closing bracket
+              |,                                              # comma
+              |(?<![\p{N}'])\b(in|then|else|of)\b(?![\p{N}']) # keyword
+              |                                               # symbolic keyword except (->)
+                (?<![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']])
                 (?:
-                   (\\|λ)
+                   (\\)
                   |(<-|←)
                   |(=)
-                  |(-<|↢)
+                  |(-<|⤙)
                   |(-<<|⤛)
                 )
-                ([(),;\[\]`{}_"']|[^\p{S}\p{P}])
+                ([,;`_"']|[^\p{S}\p{Pc}\p{Pd}\p{Po}])
               |(\#|@)-\}                             # End of annotation block (LiquidHaskell or pragma)
               # Decreasing indentation:
               | (?=\}|;)        # Explicit indentation
@@ -1524,7 +1534,7 @@ repository:
                   (?: $         #   - the end of the line (i.e. empty line), or
                   |\{-[^@]      #   - the start of a block comment, or
                   |--+          #   - the start of a single-line comment.
-                     (?![\p{S}\p{P}&&[^(),;\[\]{}`_"']]).*$) # non-symbol
+                     (?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]).*$) # non-symbol
                                 # The double dash may not be followed by other operator characters
                                 # (then it would be an operator, not a comment)
                 )
@@ -1532,28 +1542,28 @@ repository:
         patterns:
           - include: '#type_signature'
         name: meta.type-declaration.haskell
-      - begin: '(?<![\p{S}\p{P}&&[^(),;\[\]{}`_"'']])(::|∷)(?![\p{S}\p{P}&&[^(),;\[\]{}`_"'']])'
+      - begin: '(?<![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"'']])(::|∷)(?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"'']])'
         beginCaptures:
           '1': {name: keyword.operator.double-colon.haskell}
         end: >-
           (?x)
             # End type annotation when seeing one of:
             (?=
-              \#?\)                             # closing parenthesis
-              |\]                               # closing bracket
-              |,                                # comma
-              |\b(?<!')(in|then|else|of)\b(?!') # keyword
-              |(\#|@)-\}                        # End of annotation block (LiquidHaskell or pragma)
-              |                                 # symbolic keyword except (->)
-                (?<![\p{S}\p{P}&&[^(),;\[\]`{}_"']])
+              \#?\)                                           # closing parenthesis
+              |[\]⟧⦈]                                         # closing bracket
+              |,                                              # comma
+              |\b(?<![\p{N}'])(in|then|else|of)\b(?![\p{N}']) # keyword
+              |(\#|@)-\}                                      # End of annotation block (LiquidHaskell or pragma)
+              |                                               # symbolic keyword except (->)
+                (?<![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']])
                 (?:
-                   (\\|λ)
+                   (\\)
                   |(<-|←)
                   |(=)
-                  |(-<|↢)
+                  |(-<|⤙)
                   |(-<<|⤛)
                 )
-                ([(),;\[\]`{}_"']|[^\p{S}\p{P}])
+                ([,;`_"']|[^\p{S}\p{Pc}\p{Pd}\p{Po}])
               # Indentation
               |(?=\}|;)      # Explicit indentation
               |$             # End of line
@@ -1561,7 +1571,7 @@ repository:
         patterns:
           - include: '#type_signature'
   type_variable:
-    match: '\b(?<!'')(?!(?:forall|deriving)\b(?!''))[\p{Ll}_\p{Lm}\p{Lo}][\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}'']*'
+    match: '\b(?<![\p{N}''])(?!(?:forall|deriving)\b(?![\p{N}'']))[\p{Ll}_\p{Lm}\p{Lo}][\p{L}_\p{N}\p{Mn}'']*'
     name: variable.other.generic-type.haskell
   type_constructor:
     patterns:
@@ -1571,9 +1581,9 @@ repository:
             # Optional promotion tick
               (')?
             # Optional qualified name
-              ((?:\b[\p{Lu}\p{Lt}][\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}']*\.)*)
+              ((?:\b[\p{Lu}\p{Lt}][\p{L}_\p{N}\p{Mn}']*\.)*)
             # Type constructor proper
-              (\b[\p{Lu}\p{Lt}][\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}']*)
+              (\b[\p{Lu}\p{Lt}][\p{L}_\p{N}\p{Mn}']*)
         captures:
           '1': {name: keyword.operator.promotion.haskell}
           '2': {name: entity.name.namespace.haskell}
@@ -1586,9 +1596,9 @@ repository:
             # Opening parenthesis
               (\()\s*
             # Optional qualified name
-              ((?:[\p{Lu}\p{Lt}][\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}']*\.)*)
+              ((?:[\p{Lu}\p{Lt}][\p{L}_\p{N}\p{Mn}']*\.)*)
             # Type operator proper
-              ([\p{S}\p{P}&&[^(),;\[\]`{}_"']]+)
+              ([\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]+)
             # Closing parenthesis
               \s*(\))
         captures:
@@ -1602,13 +1612,13 @@ repository:
       # See https://github.com/ghc-proposals/ghc-proposals/blob/master/proposals/0170-unrestricted-overloadedlabels.rst
       - match: >-
           (?x)
-            (?<![\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}\p{S}\p{P}&&[^(,;\[`{]]) # Disallow closing characters
+            (?<![\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}\p{S}\p{P}&&[^(,;\[`{⟦⦇]]) # Disallow closing characters
             (\#)
               (?:
               # String
               ("(?:\\"|[^"])*")
               # Sequence of allowed label identifiers
-              |[\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}'\.]+
+              |[\p{L}_\p{N}\p{Mn}'\.]+
               )
         captures:
           '1': {name: keyword.operator.prefix.hash.haskell}
@@ -1622,9 +1632,21 @@ repository:
       # not including '::' (special treatment as it starts type highlighting),
       # nor '=>' (it highlights its precedent as a type),
       # nor '∀' (highlights subsequent dot for quantification).
+      #
+      # When matching on a symbol anywhere in this grammar, also match on its
+      # UnicodeSyntax variant. The full list (from the GHC user's guide) is:
+      #
+      #   ::  ∷    =>  ⇒    ->  →    <-  ←    %1 ->  ⊸    forall  ∀    *  ★
+      #   -<  ⤙    >-  ⤚    -<<  ⤛    >>-  ⤜    (|  ⦇    |)  ⦈    [|  ⟦    |]  ⟧
+      #
+      # Operator characters are the Unicode symbols and punctuation, except for
+      # brackets and quotes. We match on them the same way GHC does, by Unicode
+      # category: S (symbols), Pc (connectors), Pd (dashes), Po (other punctuation).
+      # Likewise, the characters of an identifier (after the first) are letters (L),
+      # numbers (N), non-spacing marks (Mn), underscores and single quotes.
       - match: >-
           (?x)
-            (?<![\p{S}\p{P}&&[^(),;\[\]`{}_"'']])
+            (?<![\p{S}\p{P}&&[^(),;\[\]`{}⟦⟧⦇⦈_"'']])
             (?:
                (\.\.)
               |(:)
@@ -1632,13 +1654,13 @@ repository:
               |(\\)     # λ not reserved as it is a letter
               |(\|)
               |(<-|←)
-              |(->|→)
-              |(-<|↢)
+              |(->|→|⊸)
+              |(-<|⤙)
               |(-<<|⤛)
               |(>-|⤚)
               |(>>-|⤜)
             )
-            (?![\p{S}\p{P}&&[^(),;\[\]`{}_"'']])
+            (?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"'']])
         captures:
           '1': {name: keyword.operator.double-dot.haskell}
           '2': {name: keyword.operator.colon.haskell}
@@ -1657,28 +1679,28 @@ repository:
       - match: >-
           (?x)
             # Require a preceding final operator character
-            (?<=[\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}\p{S}\p{P}&&[^\#(,;\[`{]])
+            (?<=[\p{L}_\p{N}\p{Mn}\p{S}\p{Pc}\p{Pd}\p{Po}\p{Pe}&&[^\#,;`]])
             (\#+)
             # Disallow a following operator character, but allow parentheses
             # to handle e.g. 'Solo#(..)'.
-            (?![\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}\p{S}\p{P}&&[^(),;\[\]`{}]])
+            (?![\p{L}_\p{N}\p{Mn}\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`]])
         captures:
           '1': {name: keyword.operator.postfix.hash.haskell}
       # Reserved tight infix symbol: '@'
       - match: >-
           (?x)
-            (?<=[\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}'\)\}\]]) # Require closing characters
+            (?<=[\p{L}_\p{N}\p{Mn}'\)\}\]⟧⦈]) # Require closing characters
             (@)
-            (?=[\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}'\(\[\{]) # Require opening character
+            (?=[\p{L}_\p{N}\p{Mn}'\(\[\{⟦⦇]) # Require opening character
         captures:
           '1': {name: keyword.operator.infix.tight.at.haskell}
       # Reserved prefix symbols,
       # not including '@' (special treatment, as a type application starts type highlighting).
       - match: >-
           (?x)
-            (?<![\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}\p{S}\p{P}&&[^(,;\[`{]])  # Disallow closing characters
+            (?<![\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}\p{S}\p{P}&&[^(,;\[`{⟦⦇]])  # Disallow closing characters
             (?:(~)|(!)|(-)|(\$\$)|(\$)|(%))
-            (?=[\p{Ll}_'\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}\(\{\[]) # Require opening character (non operator symbol)
+            (?=[\p{L}_'\p{N}\p{Mn}\(\{\[⟦⦇]) # Require opening character (non operator symbol)
         captures:
           '1': {name: keyword.operator.prefix.tilde.haskell}
           '2': {name: keyword.operator.prefix.bang.haskell}
@@ -1694,10 +1716,10 @@ repository:
             # Optional promotion tick
               (?:(?<!')('))?
             # Optional qualified name
-              ((?:\b[\p{Lu}\p{Lt}][\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}']*\.)*)
+              ((?:\b[\p{Lu}\p{Lt}][\p{L}_\p{N}\p{Mn}']*\.)*)
             # Type operator proper
-              (?![#@]?-})(\#+|[\p{S}\p{P}&&[^(),;\[\]`{}_"']]+(?<!\#))
-              #((?:[\p{S}\p{P}&&[^(),;\[\]`{}_"']&&[^#@]]|[@#](?!-}))+)
+              (?![#@]?-})(\#+|[\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]+(?<!\#))
+              #((?:[\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']&&[^#@]]|[@#](?!-}))+)
         captures:
           '1': {name: keyword.operator.promotion.haskell }
           '2': {name: entity.name.namespace.haskell }
@@ -1710,9 +1732,9 @@ repository:
             # Opening backtick
               (\`)
             # Optional qualified name
-              ((?:[\p{Lu}\p{Lt}][\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}']*\.)*)
+              ((?:[\p{Lu}\p{Lt}][\p{L}_\p{N}\p{Mn}']*\.)*)
             # Type constructor proper
-              ([\p{Lu}\p{Lt}][\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}']*)
+              ([\p{Lu}\p{Lt}][\p{L}_\p{N}\p{Mn}']*)
             # Closing backtick
               (`)
         captures:
@@ -1726,20 +1748,20 @@ repository:
       (?x)
         # Alphabetic forall
         (?:
-        \b(?<!')
+        \b(?<![\p{N}'])
         (forall)
-        \b(?!')
+        \b(?![\p{N}'])
         )
         |
         # Symbolic forall
         (?:
         # Not preceded by a symbol except reserved symbols
-        (?<![\p{S}\p{P}&&[^(),;\[\]`{}_"'']])
+        (?<![\p{S}\p{P}&&[^(),;\[\]`{}⟦⟧⦇⦈_"'']])
         (∀)
         # Not followed by a symbol except reserved symbols
-        (?![\p{S}\p{P}&&[^(),;\[\]`{}_"'']])
+        (?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"'']])
         )
-    end: '(\.)|(->|→)'
+    end: '(\.)|(->|→|⊸)'
     beginCaptures:
       '1': {name: keyword.other.forall.haskell}
       '2': {name: keyword.other.forall.haskell}
@@ -1804,7 +1826,7 @@ repository:
       '6': {name: punctuation.definition.string.end.haskell}
     match: |
       (?x)
-        (?<![\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}'])
+        (?<![\p{L}_\p{N}\p{Mn}'])
         (')
         (?:
           [^\\'\p{Cc}]                        # Basic Char (not control, ' or \)
@@ -1821,7 +1843,7 @@ repository:
     comment: 'Floats are decimal or hexadecimal'
     match: >-
       (?x)
-        \b(?<!')
+        \b(?<![\p{N}'])
         (?:  # Decimal
           ([0-9][_0-9]*\.[0-9][_0-9]*(?:[eE][-+]?[0-9][_0-9]*)?
           |[0-9][_0-9]*[eE][-+]?[0-9][_0-9]*
@@ -1830,21 +1852,21 @@ repository:
           (0[xX]_*[0-9a-fA-F][_0-9a-fA-F]*\.[0-9a-fA-F][_0-9a-fA-F]*(?:[pP][-+]?[0-9][_0-9]*)?
           |0[xX]_*[0-9a-fA-F][_0-9a-fA-F]*[pP][-+]?[0-9][_0-9]*
           )
-        )\b(?!')
+        )\b(?![\p{N}'])
     captures:
       '1': {name: constant.numeric.floating.decimal.haskell}
       '2': {name: constant.numeric.floating.hexadecimal.haskell}
   integer_literals:
     match: >-
       (?x)
-        \b(?<!')
+        \b(?<![\p{N}'])
         (?:
           ([0-9][_0-9]*)                    # Decimal integer
         | (0[xX]_*[0-9a-fA-F][_0-9a-fA-F]*) # Hexadecimal integer
         | (0[oO]_*[0-7][_0-7]*)             # Octal integer
         | (0[bB]_*[01][_01]*)               # Binary integer
         )
-        \b(?!')
+        \b(?![\p{N}'])
     captures:
       '1': {name: constant.numeric.integral.decimal.haskell}
       '2': {name: constant.numeric.integral.hexadecimal.haskell}
@@ -1857,7 +1879,7 @@ repository:
       - include: '#float_literals'
       - include: '#integer_literals'
   ffi:
-    begin: '(?:^(\s*)|(?<!'')\b)(foreign)\s+(import|export)\s+'
+    begin: '(?:^(\s*)|(?<![\p{N}''])\b)(foreign)\s+(import|export)\s+'
     beginCaptures:
       '2': {name: keyword.other.foreign.haskell}
       '3': {name: "keyword.other.$3.haskell"}
@@ -1871,17 +1893,17 @@ repository:
             (?: $         #   - the end of the line (i.e. empty line), or
             |\{-[^@]      #   - the start of a block comment, or
             |--+          #   - the start of a single-line comment.
-               (?![\p{S}\p{P}&&[^(),;\[\]{}`_"']]).*$) # non-symbol
+               (?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]).*$) # non-symbol
                           # The double dash may not be followed by other operator characters
                           # (then it would be an operator, not a comment)
           )
     patterns:
       - include: '#comment_like'
-      - match: '\b(?<!'')(ccall|cplusplus|dotnet|jvm|stdcall|prim|capi)\s+'
+      - match: '\b(?<![\p{N}''])(ccall|cplusplus|dotnet|jvm|stdcall|prim|capi)\s+'
         captures:
           '1': {name: "keyword.other.calling-convention.$1.haskell"}
-      - begin: '(?<=((^|foreign|import|export|ccall|cplusplus|dotnet|jvm|stdcall|prim|capi|safe|unsafe|interruptible)\s*))((?=")|(?=\b(?<!'')([\p{Ll}_\p{Lm}\p{Lo}][\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}'']*)\b(?!'')))'
-        end: '(?=(::|∷)(?![\p{S}\p{P}&&[^(),;\[\]`{}_"'']]))'
+      - begin: '(?<=((^|foreign|import|export|ccall|cplusplus|dotnet|jvm|stdcall|prim|capi|safe|unsafe|interruptible)\s*))((?=")|(?=\b(?<![\p{N}''])([\p{Ll}_\p{Lm}\p{Lo}][\p{L}_\p{N}\p{Mn}'']*)\b(?![\p{N}''])))'
+        end: '(?=(::|∷)(?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"'']]))'
         patterns:
           # safe/unsafe/interruptible keywords,
           # but we must take care to still allow a function named "safe" without such a keyword
@@ -1895,13 +1917,13 @@ repository:
           - include: '#comment_like'
           - match: |
               (?x)
-                \b(?<!')(safe|unsafe|interruptible)\b(?!')
+                \b(?<![\p{N}'])(safe|unsafe|interruptible)\b(?![\p{N}'])
                 \s*
                 ("(?:\\"|[^"])*")?
                 \s*
                 (?:
-                  (?:\b(?<!'')([\p{Ll}_\p{Lm}\p{Lo}][\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}']*)\b(?!'))
-                 |(?:\(\s*(?!--+\))([\p{S}\p{P}&&[^(),;\[\]`{}_"']]+)\s*\))
+                  (?:\b(?<![\p{N}''])([\p{Ll}_\p{Lm}\p{Lo}][\p{L}_\p{N}\p{Mn}']*)\b(?![\p{N}']))
+                 |(?:\(\s*(?!--+\))([\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]+)\s*\))
                 )
             captures:
               '1': {name: "keyword.other.safety.$1.haskell"}
@@ -1914,7 +1936,7 @@ repository:
           # Assume that if there is no function name on this line, it will appear on the next line
           - match: |
               (?x)
-                \b(?<!')(safe|unsafe|interruptible)\b(?!')
+                \b(?<![\p{N}'])(safe|unsafe|interruptible)\b(?![\p{N}'])
                 \s*
                 ("(?:\\"|[^"])*")?
                 \s*$
@@ -1934,8 +1956,8 @@ repository:
                   - include: '#string_literal'
           - match: |
               (?x)
-                 (?:\b(?<!'')([\p{Ll}_\p{Lm}\p{Lo}][\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}']*)\b(?!'))
-                |(?:(\()\s*(?!--+\))([\p{S}\p{P}&&[^(),;\[\]`{}_"']]+)\s*(\)))
+                 (?:\b(?<![\p{N}''])([\p{Ll}_\p{Lm}\p{Lo}][\p{L}_\p{N}\p{Mn}']*)\b(?![\p{N}']))
+                |(?:(\()\s*(?!--+\))([\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]+)\s*(\)))
             captures:
               '1': {name: entity.name.function.haskell}
               '2': {name: punctuation.paren.haskell}
@@ -1959,6 +1981,17 @@ repository:
         name: invalid
   quasi_quote:
     patterns:
+      # '⟦' is '[|' and '⟧' is '|]'. We don't require the two to match up, so that
+      # mixing them doesn't highlight the rest of the file as a quotation.
+      - begin: '⟦'
+        beginCaptures:
+          '0': {name: keyword.operator.quasi-quotation.begin.haskell}
+        end: '\|\]|⟧'
+        endCaptures:
+          '0': {name: keyword.operator.quasi-quotation.end.haskell}
+        name: meta.quasi-quotation.haskell
+        patterns:
+          - include: '$self'
       - begin: >-
           (?x)
             (\[)
@@ -1968,7 +2001,7 @@ repository:
           '1': {name: keyword.operator.quasi-quotation.begin.haskell}
           '2': {name: entity.name.quasi-quoter.haskell}
           '3': {name: keyword.operator.quasi-quotation.begin.haskell}
-        end: '\3\]'
+        end: '\3\]|⟧'
         endCaptures:
           '0': {name: keyword.operator.quasi-quotation.end.haskell}
         name: meta.quasi-quotation.haskell
@@ -1983,7 +2016,7 @@ repository:
           '1': {name: keyword.operator.quasi-quotation.begin.haskell}
           '2': {name: entity.name.quasi-quoter.haskell}
           '3': {name: keyword.operator.quasi-quotation.begin.haskell}
-        end: '\3\]'
+        end: '\3\]|⟧'
         endCaptures:
           '0': {name: keyword.operator.quasi-quotation.end.haskell}
         name: meta.quasi-quotation.haskell
@@ -1994,7 +2027,7 @@ repository:
             (\[)
             (?:(\$\$)|(\$))?
             (?!'\|')                                             # Don't parse ['|'...] as a quasi quotation
-            ((?:[\p{Lu}\p{Lt}][\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}']*\.)*) # Optional qualifier
+            ((?:[\p{Lu}\p{Lt}][\p{L}_\p{N}\p{Mn}']*\.)*) # Optional qualifier
             ((?:[^\s\p{S}\p{P}]|['_])*)                          # Quasi-quoter
             (\|)
         beginCaptures:
