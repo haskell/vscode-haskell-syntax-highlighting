@@ -61,3 +61,10 @@
 --         ^^ storage.type.operator.infix.haskell
 --       ^    ^ variable.other.generic-type.haskell
 --              ^^^^^^ keyword.other.where.haskell
+
+    data P :: forall {k}. k -> Type where
+--                      ^ keyword.operator.period.haskell
+--                             ^^^^ storage.type.haskell
+--                                  ^^^^^ keyword.other.where.haskell
+      MkP :: { unP :: Int } -> P a
+--             ^^^ variable.other.member.definition.haskell

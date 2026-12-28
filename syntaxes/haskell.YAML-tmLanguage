@@ -161,6 +161,8 @@ patterns:
         | (?:\b(?<![\p{N}'])(?:where|deriving)\b(?![\p{N}']))
         # the start of a block comment, or
         | {-
+        # explicit indentation, or
+        |(?=\}|;)
         # a closing quotation bracket.
         | \|\|?\]|⟧
         #
@@ -226,6 +228,8 @@ patterns:
         | (?:\b(?<![\p{N}'])(?:where|deriving)\b(?![\p{N}']))
         # the start of a block comment, or
         | {-
+        # explicit indentation, or
+        |(?=\}|;)
         # a closing quotation bracket.
         | \|\|?\]|⟧
         #
@@ -341,6 +345,8 @@ patterns:
           )
         # the start of a block comment, or
         | {-
+        # explicit indentation, or
+        |(?=\}|;)
         # a closing quotation bracket.
         | \|\|?\]|⟧
         #
@@ -444,7 +450,7 @@ patterns:
   - begin: '^\s*(infix[lr]?)\s+'
     beginCaptures:
       '1': {name: "keyword.other.fixity.$1.haskell"}
-    end: '(?=\|\|?\]|⟧)|$'
+    end: '(?=;|\}|\|\|?\]|⟧)|$'
     patterns:
       - include: '#comment_like'
       - include: '#integer_literals'
@@ -686,7 +692,7 @@ repository:
           '1': {name: keyword.other.deriving.haskell}
           '2': {patterns: [{include: '#type_signature'}]}
           '3': {name: keyword.other.deriving.strategy.via.haskell}
-        end: '(?=\|\|?\]|⟧)|$'
+        end: '(?=;|\}|\|\|?\]|⟧)|$'
         patterns:
           - include: '#type_signature'
         name: meta.deriving.haskell
@@ -929,7 +935,7 @@ repository:
            (?!\{)
            (?!--(?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]))
            (?!\|\|?\]|⟧) # Closing quotation bracket
-           [^({]
+           [^({;}]
           |
            (?<paren>
              \(
@@ -1145,7 +1151,7 @@ repository:
             # non-symbolic character
             (?<![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']])
             # symbolic keyword except (->)
-            ((<-|←)|(=)|(-<|⤙)|(-<<|⤛))
+            ((<-|←)|(=)|(\|)|(-<|⤙)|(-<<|⤛))
             # non-symbolic character
             ([,;`_"']|[^\p{S}\p{Pc}\p{Pd}\p{Po}])
         )
@@ -1581,6 +1587,7 @@ repository:
                    (\\)
                   |(<-|←)
                   |(=)
+                  |(\|)
                   |(-<|⤙)
                   |(-<<|⤛)
                 )
@@ -1621,6 +1628,7 @@ repository:
                    (\\)
                   |(<-|←)
                   |(=)
+                  |(\|)
                   |(-<|⤙)
                   |(-<<|⤛)
                 )

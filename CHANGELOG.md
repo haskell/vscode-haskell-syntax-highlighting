@@ -28,6 +28,11 @@
   `type T (a :: Type) b = [a]`.
 - Properly highlight prefix symbols directly after an opening quotation bracket,
   e.g. `[|\x -> x|]` or `[|$x|]`.
+- Fix the head of a `data`, `newtype` or `type` declaration extending past a `;`
+  or `}` on the same line.
+- End fixity declarations and `deriving .. via` clauses at a `;` or `}` on the
+  same line.
+- Properly end a type annotation at `|`, e.g. in `[ x :: Int | y <- xs ]`.
 
 ## 3.8.0 - 14.06.2026
 
