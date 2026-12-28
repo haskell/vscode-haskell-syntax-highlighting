@@ -447,7 +447,7 @@ patterns:
   - include: '#deriving'
   - include: '#layout_herald'
   - include: '#keyword'
-  - begin: '^\s*(infix[lr]?)\s+'
+  - begin: '(?<![\p{N}''])\b(infix[lr]?)\s+'
     beginCaptures:
       '1': {name: "keyword.other.fixity.$1.haskell"}
     end: '(?=;|\}|\|\|?\]|⟧)|$'
