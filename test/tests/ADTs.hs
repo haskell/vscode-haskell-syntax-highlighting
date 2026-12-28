@@ -68,3 +68,15 @@
 --          ^ keyword.operator.pipe.haskell
 --                 ^^ variable.other.member.definition.haskell
 --                       ^^ storage.type.haskell
+
+    data D4 = C7 T7 | forall a. Show a => C8 a
+--            ^^                          ^^ constant.other.haskell
+--               ^^             ^^^^ storage.type.haskell
+
+    data D5 = C9 (# Int | Bool #)
+--            ^^ constant.other.haskell
+--                  ^^^   ^^^^ storage.type.haskell
+            | forall a. Typeable (# a | Int #) => C10 a
+--          ^ keyword.operator.pipe.haskell
+--                      ^^^^^^^^        ^^^ storage.type.haskell
+--                                                ^^^ constant.other.haskell

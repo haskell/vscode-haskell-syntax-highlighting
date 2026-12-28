@@ -38,6 +38,8 @@
 - Highlight all forms of `deriving` in the same way, e.g. the type after `via` in
   `deriving (Semigroup, Monoid) via (Sum Int)`, and no longer treat `via` as a
   keyword elsewhere.
+- Don't highlight a constructor as a type when a later constructor of the same
+  declaration has a context, e.g. `A` in `data T = A Int | forall a. Show a => B a`.
 
 ## 3.8.0 - 14.06.2026
 
