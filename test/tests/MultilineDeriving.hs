@@ -80,3 +80,15 @@
 --                 ^^^ keyword.other.deriving.strategy.via.haskell
                      XY
 --                   ^^ storage.type.haskell
+
+
+    newtype N1 = N1 Int deriving (Semigroup, Monoid) via (Sum Int) deriving stock Eq
+--                                                   ^^^ keyword.other.deriving.strategy.via.haskell
+--                                                        ^^^ ^^^ storage.type.haskell
+--                                                                 ^^^^^^^^ keyword.other.deriving.haskell
+--                                                                          ^^^^^ keyword.other.deriving.strategy.stock.haskell
+
+    newtype N2 = N2 Int deriving (Semigroup, Monoid)
+      via (Sum Int)
+--    ^^^ keyword.other.deriving.strategy.via.haskell
+--         ^^^ ^^^ storage.type.haskell
