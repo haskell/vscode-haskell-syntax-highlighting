@@ -63,6 +63,7 @@ patterns:
          (?=(?<![\p{N}'])\bwhere\b(?![\p{N}']))
                # Decreasing indentation
          |(?=\}|;)         # Explicit indentation
+         |(?=\|\|?\]|⟧)    # Closing quotation bracket
          |^(?!             # Implicit indentation: end match on newline *unless* the new line is either:
              (?-x:\1)\s+\S # - more indented, or
            | \s*           # - starts with whitespace, followed by:
@@ -103,6 +104,7 @@ patterns:
     end: |
       (?x) # Detect end of pattern type definition by decreasing indentation:
         (?=\}|;)          # Explicit indentation
+        |(?=\|\|?\]|⟧)    # Closing quotation bracket
         |^(?!             # Implicit indentation: end match on newline *unless* the new line is either:
             (?-x:\1)\s+\S # - more indented, or
           | \s*           # - starts with whitespace, followed by:
@@ -122,6 +124,7 @@ patterns:
     end: |
       (?x) # Detect end of pattern type definition by decreasing indentation:
         (?=\}|;)          # Explicit indentation
+        |(?=\|\|?\]|⟧)    # Closing quotation bracket
         |^(?!             # Implicit indentation: end match on newline *unless* the new line is either:
             (?-x:\1)\s+\S # - more indented, or
           | \s*           # - starts with whitespace, followed by:
@@ -139,9 +142,15 @@ patterns:
   - &gadt_declaration
     begin: >-
       (?x)
-        (?:^(\s*)|(?<!')\b)(?:(type)\s+)?(data|newtype)(?:\s+(instance))?\s+
-        # Keep consuming characters until:
-        ((?:(?!
+        (?:^(\s*)|(?<![\p{N}'])\b)(?:(type)\s+)?(data|newtype)(?:\s+(instance))?\s+
+        # Keep consuming characters, without looking inside the following:
+        ((?>
+          (?<literal>"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)')       # string or character literal
+        | (?<parens>\((?>\g<literal>|\g<parens>|[^()])*\))      # parentheses, e.g. "(a :: k)"
+        | (?<braces>\{(?!-)(?>\g<literal>|\g<braces>|[^{}])*\}) # braces, e.g. "forall {k}."
+        | \[[^\s\[\]|]*\|.*?\|\]|⟦.*?⟧                         # quotation
+        # until:
+        | (?!
         # the equals symbol or the start of a single-line comment, or
           (?:
             (?<![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]) # non-symbol
@@ -149,9 +158,11 @@ patterns:
             (?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']])  # non-symbol
           )
         # the "where" or "deriving" keywords, or
-        | (?:\b(?<!')(?:where|deriving)\b(?!'))
-        # the start of a block comment.
+        | (?:\b(?<![\p{N}'])(?:where|deriving)\b(?![\p{N}']))
+        # the start of a block comment, or
         | {-
+        # a closing quotation bracket.
+        | \|\|?\]|⟧
         #
         ).)*)
         # 'where' on the same line (allowing intervening block comments)
@@ -170,6 +181,7 @@ patterns:
          (?=(?<![\p{N}'])\bderiving\b(?![\p{N}']))
                # Decreasing indentation
          |(?=\}|;)         # Explicit indentation
+         |(?=\|\|?\]|⟧)    # Closing quotation bracket
          |^(?!             # Implicit indentation: end match on newline *unless* the new line is either:
              (?-x:\1)\s+\S # - more indented, or
            | \s*           # - starts with whitespace, followed by:
@@ -195,9 +207,15 @@ patterns:
     begin: >-
       (?x)
         # Data declaration.
-        (?:^(\s*)|(?<!')\b)(?:(type)\s+)?(data|newtype)(?:\s+(family|instance))?\s+
-        # Keep consuming characters until:
-        (((?!
+        (?:^(\s*)|(?<![\p{N}'])\b)(?:(type)\s+)?(data|newtype)(?:\s+(family|instance))?\s+
+        # Keep consuming characters, without looking inside the following:
+        ((?>
+          (?<literal>"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)')       # string or character literal
+        | (?<parens>\((?>\g<literal>|\g<parens>|[^()])*\))      # parentheses, e.g. "(a :: k)"
+        | (?<braces>\{(?!-)(?>\g<literal>|\g<braces>|[^{}])*\}) # braces, e.g. "forall {k}."
+        | \[[^\s\[\]|]*\|.*?\|\]|⟦.*?⟧                         # quotation
+        # until:
+        | (?!
         # the equals symbol or the start of a single-line comment, or
           (?:
             (?<![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]) # non-symbol
@@ -205,9 +223,11 @@ patterns:
             (?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']])  # non-symbol
           )
         # the "where" or "deriving" keywords, or
-        | (?:\b(?<!')(?:where|deriving)\b(?!'))
-        # the start of a block comment.
+        | (?:\b(?<![\p{N}'])(?:where|deriving)\b(?![\p{N}']))
+        # the start of a block comment, or
         | {-
+        # a closing quotation bracket.
+        | \|\|?\]|⟧
         #
         ).)*)
     beginCaptures:
@@ -224,6 +244,7 @@ patterns:
          (?=(?<![\p{N}'])\bderiving\b(?![\p{N}']))
            # Decreasing indentation
          |(?=\}|;)         # Explicit indentation
+         |(?=\|\|?\]|⟧)    # Closing quotation bracket
          |^(?!             # Implicit indentation: end match on newline *unless* the new line is either:
              (?-x:\1)\s+\S # - more indented, or
            | \s*           # - starts with whitespace, followed by:
@@ -248,9 +269,15 @@ patterns:
     begin: >-
       (?x)
         # Type family
-        (?:^(\s*)|(?<!')\b)(type)\s+(family)\b(?!')
-        # Keep consuming characters until:
-        (((?!
+        (?:^(\s*)|(?<![\p{N}'])\b)(type)\s+(family)\b(?![\p{N}'])
+        # Keep consuming characters, without looking inside the following:
+        ((?>
+          (?<literal>"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)')       # string or character literal
+        | (?<parens>\((?>\g<literal>|\g<parens>|[^()])*\))      # parentheses, e.g. "(a :: k)"
+        | (?<braces>\{(?!-)(?>\g<literal>|\g<braces>|[^{}])*\}) # braces, e.g. "forall {k}."
+        | \[[^\s\[\]|]*\|.*?\|\]|⟦.*?⟧                         # quotation
+        # until:
+        | (?!
         # the equals symbol or the start of a single-line comment, or
           (?:
             (?<![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]) # non-symbol
@@ -261,8 +288,10 @@ patterns:
         | \b(?<![\p{N}'])where\b(?![\p{N}'])
         # the start of a block comment, or
         | {-
-        # explicit indentation.
+        # explicit indentation, or
         |(?=\}|;)
+        # a closing quotation bracket.
+        | \|\|?\]|⟧
         #
         ).)*)
     beginCaptures:
@@ -276,6 +305,7 @@ patterns:
     end: |
       (?x) # Detect end of type family by decreasing indentation:
         (?=\}|;)          # Explicit indentation
+        |(?=\|\|?\]|⟧)    # Closing quotation bracket
         |^(?!             # Implicit indentation: end match on newline *unless* the new line is either:
             (?-x:\1)\s+\S # - more indented, or
           | \s*           # - starts with whitespace, followed by:
@@ -294,17 +324,25 @@ patterns:
     begin: >-
       (?x)
         # Type declaration
-        (?:^(\s*)|(?<!')\b)(type)(?:\s+(instance))?\s+
-        # Keep consuming characters until:
-        (((?!
+        (?:^(\s*)|(?<![\p{N}'])\b)(type)(?:\s+(instance))?\s+
+        # Keep consuming characters, without looking inside the following:
+        ((?>
+          (?<literal>"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)')       # string or character literal
+        | (?<parens>\((?>\g<literal>|\g<parens>|[^()])*\))      # parentheses, e.g. "(a :: k)"
+        | (?<braces>\{(?!-)(?>\g<literal>|\g<braces>|[^{}])*\}) # braces, e.g. "forall {k}."
+        | \[[^\s\[\]|]*\|.*?\|\]|⟦.*?⟧                         # quotation
+        # until:
+        | (?!
         # the equals symbol, the start of a single-line comment, or a type signature
           (?:
             (?<![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]) # non-symbol
             (?:=|--+|::|∷)
             (?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']])  # non-symbol
           )
-        # the start of a block comment.
+        # the start of a block comment, or
         | {-
+        # a closing quotation bracket.
+        | \|\|?\]|⟧
         #
         ).)*)
     beginCaptures:
@@ -316,6 +354,7 @@ patterns:
     end: |
       (?x) # Detect end of type definition by decreasing indentation:
         (?=\}|;)          # Explicit indentation
+        |(?=\|\|?\]|⟧)    # Closing quotation bracket
         |^(?!             # Implicit indentation: end match on newline *unless* the new line is either:
             (?-x:\1)\s+\S # - more indented, or
           | \s*           # - starts with whitespace, followed by:
@@ -346,6 +385,7 @@ patterns:
         (?=\b(?<![\p{N}'])(where)\b(?![\p{N}']))
         # Decreasing indentation
         |(?=\}|;)         # Explicit indentation
+        |(?=\|\|?\]|⟧)    # Closing quotation bracket
         |^(?!             # Implicit indentation: end match on newline *unless* the new line is either:
             (?-x:\1)\s+\S # - more indented, or
           | \s*           # - starts with whitespace, followed by:
@@ -401,16 +441,16 @@ patterns:
   - include: '#deriving'
   - include: '#layout_herald'
   - include: '#keyword'
-  - match: '^\s*(infix[lr]?)\s+(.*)'
-    captures:
+  - begin: '^\s*(infix[lr]?)\s+'
+    beginCaptures:
       '1': {name: "keyword.other.fixity.$1.haskell"}
-      '2':
-        patterns:
-          - include: '#comment_like'
-          - include: '#integer_literals'
-          - match: ':[\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"'']]*'
-            name: constant.other.operator.infix.haskell
-          - include: "#infix_op"
+    end: '(?=\|\|?\]|⟧)|$'
+    patterns:
+      - include: '#comment_like'
+      - include: '#integer_literals'
+      - match: ':[\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"'']]*'
+        name: constant.other.operator.infix.haskell
+      - include: "#infix_op"
     name: meta.fixity-declaration.haskell
   - include: '#start_type_signature'
   - include: '#overloaded_label'
@@ -604,6 +644,7 @@ repository:
           (?x) # Detect end of deriving statement
             # Decreasing indentation
              (?=\}|;)         # Explicit indentation
+            |(?=\|\|?\]|⟧)    # Closing quotation bracket
             |^(?!             # Implicit indentation: end match on newline *unless* the new line is either:
                 (?-x:\1)\s+\S # - more indented, or
               | \s*           # - starts with whitespace, followed by:
@@ -635,18 +676,29 @@ repository:
         name: meta.deriving.haskell
         patterns:
           - include: '#type_signature'
+      # Deriving via (not start of line, unparenthesised type)
+      - begin: |
+          (?x)
+            (deriving)\s+
+              ([\p{Lu}\p{Lt}][\p{L}_\p{N}\p{Mn}']*)
+              \s+(via)\s+
+        beginCaptures:
+          '1': {name: keyword.other.deriving.haskell}
+          '2': {patterns: [{include: '#type_signature'}]}
+          '3': {name: keyword.other.deriving.strategy.via.haskell}
+        end: '(?=\|\|?\]|⟧)|$'
+        patterns:
+          - include: '#type_signature'
+        name: meta.deriving.haskell
       # Deriving (not start of line, unparenthesised type)
       - match: |
           (?x)
             (deriving)(?:\s+(stock|newtype|anyclass))?\s+
-              ([\p{Lu}\p{Lt}][\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}']*)
-              (\s+(via)\s+(.*)$)?
+              ([\p{Lu}\p{Lt}][\p{L}_\p{N}\p{Mn}']*)
         captures:
           '1': {name: keyword.other.deriving.haskell}
           '2': {name: "keyword.other.deriving.strategy.$2.haskell"}
           '3': {patterns: [{include: '#type_signature'}]}
-          '5': {name: keyword.other.deriving.strategy.via.haskell}
-          '6': {patterns: [{include: '#type_signature'}]}
         name: meta.deriving.haskell
       - match: '(?<![\p{N}''])\b(via)\b(?![\p{N}''])'
         name: keyword.other.deriving.strategy.via.haskell
@@ -869,9 +921,14 @@ repository:
   data_context:
     match: |
       (?x)
-        ((?:
+        ((?>
+           "(?:[^"\\]|\\.)*" # String literal
+          |
+           '(?:[^'\\]|\\.)'  # Character literal
+          |
            (?!\{)
            (?!--(?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]))
+           (?!\|\|?\]|⟧) # Closing quotation bracket
            [^({]
           |
            (?<paren>
@@ -1025,6 +1082,7 @@ repository:
         end: >-
           (?x) # Detect end of block by decreasing indentation:
             (?=\}|;)          # Explicit indentation
+            |(?=\|\|?\]|⟧)    # Closing quotation bracket
             |^(?!             # Implicit indentation: end match on newline *unless* the new line is either:
                 (?-x:\1)\s+\S # - more indented, or
               | \s*           # - starts with whitespace, followed by:
@@ -1093,6 +1151,7 @@ repository:
         )
         # Decreasing indentation:
         |(?=\}|;)         # Explicit indentation
+        |(?=\|\|?\]|⟧)    # Closing quotation bracket
         |^(?!             # Implicit indentation: end match on newline *unless* the new line is either:
             (?-x:\1)\s+\S # - more indented, or
           | \s*           # - starts with whitespace, followed by:
@@ -1282,7 +1341,7 @@ repository:
     #
     # '#gadt_constructor' relies on the indentation being intact, so
     # we make sure that the end pattern doesn't consume it.
-    end: '^(?!\1|[ \t]*$|[ \t]*(?:--|[{]))'
+    end: '^(?!\1|[ \t]*$|[ \t]*(?:--|[{]))|(?=\|\|?\]|⟧)'
     patterns:
       - include: '#comment_like'
       - include: '#gadt_explicit_layout'
@@ -1314,6 +1373,7 @@ repository:
             (?=\b(?<![\p{N}''])deriving\b(?![\p{N}']))
                   # Decreasing indentation
             |(?=\}|;)         # Explicit indentation
+            |(?=\|\|?\]|⟧)    # Closing quotation bracket
             |^(?!             # Implicit indentation: end match on newline *unless* the new line is either:
                 (?-x:\1)\s+\S # - more indented, or
               | \s*           # - starts with whitespace, followed by:
@@ -1340,7 +1400,7 @@ repository:
           '2': {name: punctuation.paren.haskell}
           '3': {name: constant.other.operator.prefix.haskell}
           '4': {name: punctuation.paren.haskell}
-        end: '(?=;|\}|$)'
+        end: '(?=;|\}|\|\|?\]|⟧|$)'
         patterns:
           - include: '#gadt_constructors'
   # The signature shared by the constructor forms above: '::' and the type, plus
@@ -1528,6 +1588,7 @@ repository:
               |(\#|@)-\}                             # End of annotation block (LiquidHaskell or pragma)
               # Decreasing indentation:
               | (?=\}|;)        # Explicit indentation
+              |(?=\|\|?\]|⟧)    # Closing quotation bracket
               |^(?!             # Implicit indentation: end match on newline *unless* the new line is either:
                   (?-x:\1)\s*\S # - equally indented, or
                 | \s*           # - starts with whitespace, followed by:
@@ -1566,6 +1627,7 @@ repository:
                 ([,;`_"']|[^\p{S}\p{Pc}\p{Pd}\p{Po}])
               # Indentation
               |(?=\}|;)      # Explicit indentation
+              |(?=\|\|?\]|⟧) # Closing quotation bracket
               |$             # End of line
             )
         patterns:
@@ -1612,7 +1674,8 @@ repository:
       # See https://github.com/ghc-proposals/ghc-proposals/blob/master/proposals/0170-unrestricted-overloadedlabels.rst
       - match: >-
           (?x)
-            (?<![\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}\p{S}\p{P}&&[^(,;\[`{⟦⦇]]) # Disallow closing characters
+            (?:(?<![\p{L}_\p{N}\p{Mn}\p{S}\p{Pc}\p{Pd}\p{Po}\p{Pe}&&[^,;`]]) # Disallow closing characters,
+            |(?<=\[[edpt]?\|\|?)) # except for the '|' in an opening quotation bracket
             (\#)
               (?:
               # String
@@ -1646,7 +1709,8 @@ repository:
       # numbers (N), non-spacing marks (Mn), underscores and single quotes.
       - match: >-
           (?x)
-            (?<![\p{S}\p{P}&&[^(),;\[\]`{}⟦⟧⦇⦈_"'']])
+            # Not preceded by a symbol, except for the '|' in an opening quotation bracket
+            (?:(?<![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"'']])|(?<=\[[edpt]?\|\|?))
             (?:
                (\.\.)
               |(:)
@@ -1698,7 +1762,8 @@ repository:
       # not including '@' (special treatment, as a type application starts type highlighting).
       - match: >-
           (?x)
-            (?<![\p{Ll}_\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{Nd}\p{S}\p{P}&&[^(,;\[`{⟦⦇]])  # Disallow closing characters
+            (?:(?<![\p{L}_\p{N}\p{Mn}\p{S}\p{Pc}\p{Pd}\p{Po}\p{Pe}&&[^,;`]]) # Disallow closing characters,
+            |(?<=\[[edpt]?\|\|?)) # except for the '|' in an opening quotation bracket
             (?:(~)|(!)|(-)|(\$\$)|(\$)|(%))
             (?=[\p{L}_'\p{N}\p{Mn}\(\{\[⟦⦇]) # Require opening character (non operator symbol)
         captures:
@@ -1755,8 +1820,8 @@ repository:
         |
         # Symbolic forall
         (?:
-        # Not preceded by a symbol except reserved symbols
-        (?<![\p{S}\p{P}&&[^(),;\[\]`{}⟦⟧⦇⦈_"'']])
+        # Not preceded by a symbol, except for the '|' in an opening quotation bracket
+        (?:(?<![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"'']])|(?<=\[[edpt]?\|\|?))
         (∀)
         # Not followed by a symbol except reserved symbols
         (?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"'']])
@@ -1887,6 +1952,7 @@ repository:
     end: |
       (?x) # Detect end of FFI block by decreasing indentation:
         (?=\}|;)          # Explicit indentation
+        |(?=\|\|?\]|⟧)    # Closing quotation bracket
         |^(?!             # Implicit indentation: end match on newline *unless* the new line is either:
             (?-x:\1)\s+\S # - more indented, or
           | \s*           # - starts with whitespace, followed by:

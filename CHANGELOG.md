@@ -20,6 +20,14 @@
     - recognise `⤙` as the Unicode variant of `-<` (instead of `↢`),
     - no longer treat `λ` as a variant of `\`,
     - increase indentation after a trailing `→` or `⊸`, like after `->`.
+- End type highlighting before a closing Template Haskell bracket, as in
+  `[| x :: Int |]` or `[d| type T = Int |]`.
+- Fix the head of a `type family` declaration ending at a `}`, e.g. in
+  `type family F :: forall {k}. k -> Type`.
+- Fix the highlighting of `type` declarations with kind annotations, such as
+  `type T (a :: Type) b = [a]`.
+- Properly highlight prefix symbols directly after an opening quotation bracket,
+  e.g. `[|\x -> x|]` or `[|$x|]`.
 
 ## 3.8.0 - 14.06.2026
 
