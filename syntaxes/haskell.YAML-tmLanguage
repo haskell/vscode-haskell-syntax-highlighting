@@ -630,7 +630,8 @@ repository:
           '3': {name: keyword.control.of.haskell}
         end: >-
           (?x)
-            ^(?=\s*(?!\{|--+(?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]))\S)
+            # Anything other than an opening brace or a comment
+            (?=\s*(?!\{|--+(?![\p{S}\p{Pc}\p{Pd}\p{Po}&&[^,;`_"']]))\S)
         patterns:
           - include: '#comment_like'
           - include: '#explicit_layout_block'

@@ -33,6 +33,8 @@
 - End fixity declarations and `deriving .. via` clauses at a `;` or `}` on the
   same line.
 - Properly end a type annotation at `|`, e.g. in `[ x :: Int | y <- xs ]`.
+- Highlight code that follows an explicit layout block on the same line, when the
+  block starts on a later line than its `do`, `of`, `where` or `let`.
 
 ## 3.8.0 - 14.06.2026
 

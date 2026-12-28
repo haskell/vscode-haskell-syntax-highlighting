@@ -93,6 +93,11 @@
 --                     ^^ keyword.operator.quasi-quotation.end.haskell
 --                           ^^^^^^^^^^^^^^^^^^ - meta.quasi-quotation.haskell
 
+    [| do
+         { x <- getLine
+         ; putStrLn x } |]
+--                      ^^ keyword.operator.quasi-quotation.end.haskell
+
 -- Symbols directly after the opening bracket are in prefix position.
 
     [|\x -> x|]
