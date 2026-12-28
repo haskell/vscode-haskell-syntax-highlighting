@@ -1348,7 +1348,7 @@ repository:
     #
     # '#gadt_constructor' relies on the indentation being intact, so
     # we make sure that the end pattern doesn't consume it.
-    end: '^(?!\1|[ \t]*$|[ \t]*(?:--|[{]))|(?=\|\|?\]|⟧)'
+    end: '^(?!\1|[ \t]*$|[ \t]*(?:--|[{]))|(?=\}|\|\|?\]|⟧)'
     patterns:
       - include: '#comment_like'
       - include: '#gadt_explicit_layout'

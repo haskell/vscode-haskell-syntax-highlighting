@@ -134,3 +134,12 @@
     { G7 :: G7 }
 --    ^^ constant.other.haskell
 --          ^^ storage.type.haskell
+
+
+ class C a where { data G8 a }
+ instance C Int where { data G8 Int
+        where { MkG8 :: G8 Int } }
+--                             ^ ^ punctuation.brace.haskell
+ g8 = MkG8
+--    ^^^^ constant.other.haskell
+--    ^^^^ - meta.declaration.data.algebraic.haskell
