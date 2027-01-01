@@ -24,8 +24,8 @@ Also adds automatic indentation after `where`, `do`, `->` etc. and surrounding b
 ## Bugs
 
 If you happen to notice bugs or have suggestions for improvements visit the [issue
-section](https://github.com/haskell/language-haskell/issues) of the
-[repository](https://github.com/haskell/language-haskell).
+section](https://github.com/haskell/vscode-haskell-syntax-highlighting/issues) of the
+[repository](https://github.com/haskell/vscode-haskell-syntax-highlighting).
 
 ## Themes
 
